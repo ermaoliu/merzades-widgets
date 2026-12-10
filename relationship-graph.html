@@ -1,0 +1,611 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Merzades 互動關係圖</title>
+    <style>
+      button { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #f6ecd7;
+        --bg-soft: #fbf5e6;
+        --card: #fffaf0;
+        --ink: #22402f;
+        --ink-soft: #4c6353;
+        --brown: #8a6844;
+        --brown-soft: #c9ab7e;
+        --line: #b99a6b;
+        --line-dim: #d9c8a6;
+        --accent-home: #2e5c40;
+        --accent-s: #b07d2b;
+        --accent-e: #8a5a30;
+        --accent-c: #6f639f;
+        --shadow: 0 6px 18px rgba(90, 64, 32, .14);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #1f2a22;
+          --bg-soft: #26332a;
+          --card: #2b3a2e;
+          --ink: #eee3c6;
+          --ink-soft: #bfc9b4;
+          --brown: #c2a06e;
+          --brown-soft: #8a7150;
+          --line: #9a7f55;
+          --line-dim: #55624f;
+          --accent-home: #9cc7a8;
+          --accent-s: #e0aa4e;
+          --accent-e: #cf9a63;
+          --accent-c: #b3a8dd;
+          --shadow: 0 6px 18px rgba(0, 0, 0, .35);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; }
+      body {
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 14px 16px 16px;
+      }
+
+      /* ---------- header ---------- */
+      header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 12px;
+        flex-wrap: wrap;
+        margin-bottom: 12px;
+      }
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
+        font-size: 21px;
+        letter-spacing: .04em;
+        font-weight: 700;
+      }
+      h1 .en { font-size: 19px; }
+      .tagline {
+        margin: 3px 0 0;
+        font-size: 13px;
+        color: var(--ink-soft);
+        letter-spacing: .06em;
+      }
+      .hint {
+        margin: 0;
+        font-size: 12px;
+        color: var(--ink-soft);
+        background: var(--bg-soft);
+        border: 1px dashed var(--brown-soft);
+        border-radius: 999px;
+        padding: 5px 11px;
+        white-space: nowrap;
+      }
+
+      /* ---------- stage layout ---------- */
+      .stage {
+        display: grid;
+        grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr);
+        gap: 14px;
+        align-items: stretch;
+      }
+
+      /* ---------- graph ---------- */
+      .graph {
+        position: relative;
+        height: 100%;
+        min-height: 420px;
+        background: var(--bg-soft);
+        border: 1.5px solid var(--brown);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+      .graph::before {
+        content: "";
+        position: absolute; inset: 0;
+        background-image: radial-gradient(var(--line-dim) 1px, transparent 1.4px);
+        background-size: 22px 22px;
+        opacity: .35;
+        pointer-events: none;
+      }
+      .graph svg {
+        position: absolute; inset: 0;
+        width: 100%; height: 100%;
+      }
+      .graph line {
+        stroke: var(--line);
+        stroke-width: 2;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+        transition: stroke .3s ease, opacity .3s ease, stroke-width .3s ease;
+      }
+      .graph line.spoke { stroke-dasharray: 5 5; }
+      .graph[data-active="silvano"] line[data-rel~="silvano"],
+      .graph[data-active="erivan"]  line[data-rel~="erivan"],
+      .graph[data-active="calico"]  line[data-rel~="calico"] {
+        stroke: var(--hl, var(--brown));
+        stroke-width: 3.5;
+        stroke-dasharray: none;
+      }
+      .graph[data-active="silvano"] { --hl: var(--accent-s); }
+      .graph[data-active="erivan"]  { --hl: var(--accent-e); }
+      .graph[data-active="calico"]  { --hl: var(--accent-c); }
+      .graph:not([data-active="home"]) line:not([data-rel~="silvano"]):not([data-rel~="erivan"]):not([data-rel~="calico"]) { opacity: .3; }
+      .graph[data-active="silvano"] line:not([data-rel~="silvano"]),
+      .graph[data-active="erivan"]  line:not([data-rel~="erivan"]),
+      .graph[data-active="calico"]  line:not([data-rel~="calico"]) { opacity: .25; }
+
+      .edge-label {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        font-size: 11px;
+        letter-spacing: .05em;
+        color: var(--ink-soft);
+        background: var(--bg-soft);
+        border: 1px solid var(--brown-soft);
+        border-radius: 999px;
+        padding: 2px 8px;
+        pointer-events: none;
+        white-space: nowrap;
+        transition: opacity .3s ease, color .3s ease, border-color .3s ease;
+      }
+      .graph[data-active="silvano"] .edge-label[data-rel~="silvano"],
+      .graph[data-active="erivan"]  .edge-label[data-rel~="erivan"],
+      .graph[data-active="calico"]  .edge-label[data-rel~="calico"] {
+        color: var(--ink);
+        border-color: var(--hl);
+        font-weight: 700;
+      }
+      .graph[data-active="silvano"] .edge-label:not([data-rel~="silvano"]),
+      .graph[data-active="erivan"]  .edge-label:not([data-rel~="erivan"]),
+      .graph[data-active="calico"]  .edge-label:not([data-rel~="calico"]) { opacity: .35; }
+
+      /* ---------- nodes ---------- */
+      .node {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        width: 122px;
+        padding: 11px 8px 10px;
+        background: var(--card);
+        color: var(--ink);
+        border: 2px solid var(--brown);
+        border-radius: 16px;
+        box-shadow: var(--shadow);
+        cursor: pointer;
+        font: inherit;
+        text-align: center;
+        transition: transform .25s ease, opacity .3s ease, border-color .25s ease, box-shadow .25s ease;
+        animation: rise .3s ease both;
+        z-index: 2;
+      }
+      .node:hover { transform: translate(-50%, -50%) scale(1.04); }
+      .node:focus-visible {
+        outline: 3px solid var(--accent-home);
+        outline-offset: 3px;
+      }
+      .node .name {
+        font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
+        font-size: 17.5px;
+        font-weight: 700;
+        letter-spacing: .02em;
+        line-height: 1.2;
+      }
+      .node-s .name { color: var(--accent-s); }
+      .node-e .name { color: var(--accent-e); }
+      .node-c .name { color: var(--accent-c); }
+      .node .role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
+      .node-s { left: 50%; top: 16.5%; animation-delay: .04s; }
+      .node-e { left: 17%; top: 79%; animation-delay: .1s; }
+      .node-c { left: 83%; top: 79%; animation-delay: .16s; }
+
+      .node-center {
+        left: 50%; top: 53%;
+        width: 96px; height: 96px;
+        padding: 8px 4px 7px;
+        border-radius: 50%;
+        background: var(--accent-home);
+        border-color: var(--brown);
+        color: #fdf6e3;
+        animation-delay: 0s;
+        z-index: 3;
+      }
+      @media (prefers-color-scheme: dark) {
+        .node-center { color: #1f2a22; }
+      }
+      .node-center .name { font-size: 15px; color: inherit; }
+      .node-center .role { color: inherit; opacity: .85; font-size: 11.5px; }
+
+      .graph[data-active="silvano"] .node-s,
+      .graph[data-active="erivan"]  .node-e,
+      .graph[data-active="calico"]  .node-c {
+        transform: translate(-50%, -50%) scale(1.07);
+        border-color: var(--hl);
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--hl) 28%, transparent), var(--shadow);
+      }
+      .graph[data-active="home"] .node-center {
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent-home) 25%, transparent), var(--shadow);
+      }
+      .graph:not([data-active="home"]) .node-center { opacity: .75; }
+      .graph[data-active="silvano"] .node-e, .graph[data-active="silvano"] .node-c,
+      .graph[data-active="erivan"]  .node-s, .graph[data-active="erivan"]  .node-c,
+      .graph[data-active="calico"]  .node-s, .graph[data-active="calico"]  .node-e { opacity: .55; }
+
+      @keyframes rise {
+        from { opacity: 0; margin-top: 10px; }
+        to   { opacity: 1; margin-top: 0; }
+      }
+
+      /* ---------- detail panel ---------- */
+      .detail {
+        background: var(--card);
+        border: 1.5px solid var(--brown);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 16px 17px;
+        display: flex;
+        --accent: var(--accent-home);
+      }
+      .detail-inner { animation: swap .35s ease both; width: 100%; }
+      @keyframes swap {
+        from { opacity: 0; transform: translateY(6px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      .d-head { margin-bottom: 8px; }
+      .d-title {
+        margin: 0;
+        font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
+        font-size: 20px;
+        font-weight: 700;
+        line-height: 1.25;
+      }
+      .d-badge {
+        display: inline-block;
+        margin-top: 4px;
+        font-size: 11.5px;
+        letter-spacing: .1em;
+        color: var(--accent);
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        padding: 1px 8px;
+        font-weight: 700;
+      }
+      .d-text {
+        margin: 0;
+        font-size: 14px;
+        line-height: 1.75;
+        color: var(--ink);
+      }
+      .d-hook {
+        margin: 0 0 10px;
+        font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
+        font-size: 16.5px;
+        font-weight: 700;
+        line-height: 1.55;
+      }
+      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+      .tag {
+        font-size: 12px;
+        letter-spacing: .04em;
+        color: var(--ink);
+        background: color-mix(in srgb, var(--accent) 12%, var(--bg-soft));
+        border: 1px solid var(--accent);
+        border-radius: 999px;
+        padding: 2px 9px;
+      }
+      .sec-label {
+        font-size: 11.5px;
+        letter-spacing: .12em;
+        color: var(--ink-soft);
+        margin-bottom: 6px;
+      }
+      .d-high { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+      .d-high li {
+        position: relative;
+        padding-left: 16px;
+        font-size: 13.5px;
+        line-height: 1.65;
+      }
+      .d-high li::before {
+        content: "";
+        position: absolute;
+        left: 2px; top: .58em;
+        width: 6px; height: 6px;
+        border-radius: 2px;
+        background: var(--accent);
+        transform: rotate(45deg);
+      }
+
+      .d-rel {
+        margin-top: 13px;
+        padding-top: 11px;
+        border-top: 1px dashed var(--brown-soft);
+      }
+      .rel-cards { display: flex; flex-direction: column; gap: 7px; }
+      .rel-card {
+        font: inherit;
+        text-align: left;
+        width: 100%;
+        color: var(--ink);
+        background: var(--bg-soft);
+        border: 1px solid var(--brown-soft);
+        border-radius: 12px;
+        padding: 8px 11px;
+        cursor: pointer;
+        transition: border-color .2s ease, transform .2s ease;
+      }
+      .rel-card:hover { border-color: var(--brown); transform: translateX(2px); }
+      .rel-card:focus-visible { outline: 2px solid var(--accent-home); outline-offset: 2px; }
+      .rel-card .rc-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+      .rel-card .rc-name { font-family: Georgia, serif; font-weight: 700; font-size: 14.5px; }
+      .rel-card .rc-role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
+      .rel-card .rc-go { margin-left: auto; font-size: 12px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+      .rel-card .rc-text { display: block; font-size: 13px; line-height: 1.6; }
+
+      .d-more {
+        margin: 13px 0 0;
+        padding-top: 10px;
+        border-top: 1px dashed var(--brown-soft);
+        font-size: 12.5px;
+        line-height: 1.6;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+
+      .d-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+      .d-row {
+        display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+        width: 100%;
+        font: inherit; text-align: left;
+        background: var(--bg-soft);
+        border: 1px solid var(--brown-soft);
+        border-radius: 12px;
+        padding: 9px 12px;
+        cursor: pointer;
+        color: var(--ink);
+        transition: border-color .2s ease, transform .2s ease;
+      }
+      .d-row:hover { border-color: var(--brown); transform: translateX(2px); }
+      .d-row:focus-visible { outline: 2px solid var(--accent-home); outline-offset: 2px; }
+      .d-row .r-top { display: flex; align-items: baseline; gap: 8px; width: 100%; }
+      .d-row .r-name { font-family: Georgia, serif; font-weight: 700; font-size: 15px; }
+      .d-row .r-role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
+      .d-row .r-go { margin-left: auto; font-size: 12px; color: var(--accent-home); font-weight: 700; white-space: nowrap; }
+      .d-row .r-teaser { font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
+      .d-pick {
+        margin: 11px 0 0;
+        font-size: 12.5px;
+        color: var(--ink-soft);
+        text-align: center;
+      }
+
+      /* ---------- narrow / mobile ---------- */
+      @media (max-width: 640px) {
+        .wrap { padding: 12px 12px 14px; }
+        h1 { font-size: 19px; }
+        .hint { display: none; }
+        .stage { grid-template-columns: 1fr; gap: 12px; }
+        .graph { height: 300px; min-height: 0; }
+        .node { width: 104px; padding: 9px 5px 8px; border-radius: 14px; }
+        .node .name { font-size: 15px; }
+        .node .role { font-size: 11px; }
+        .node-center { width: 82px; height: 82px; }
+        .node-center .name { font-size: 13px; }
+        .edge-label { font-size: 10px; padding: 1px 6px; }
+        .detail { padding: 14px 15px; }
+        .d-text { font-size: 13.5px; }
+        .d-hook { font-size: 15.5px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .node, .detail-inner { animation: none; }
+        .node, .node:hover, .d-row, .rel-card { transition: none; }
+        .graph[data-active="silvano"] .node-s,
+        .graph[data-active="erivan"]  .node-e,
+        .graph[data-active="calico"]  .node-c { transform: translate(-50%, -50%); }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header>
+        <div>
+          <h1><span class="en">Merzades</span> 家族關係圖</h1>
+          <p class="tagline">三兄弟，三段人生，一個家。</p>
+        </div>
+        <p class="hint">點一位兄弟，看看他和另外兩人的關係</p>
+      </header>
+
+      <section class="stage">
+        <div class="graph" id="graph" data-active="home" aria-label="Merzades 家族關係圖">
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <!-- brother triangle -->
+            <line x1="50" y1="16.5" x2="17" y2="79" data-rel="silvano erivan" />
+            <line x1="17" y1="79" x2="83" y2="79" data-rel="erivan calico" />
+            <line x1="83" y1="79" x2="50" y2="16.5" data-rel="calico silvano" />
+            <!-- family spokes -->
+            <line class="spoke" x1="50" y1="53" x2="50" y2="16.5" data-rel="silvano" />
+            <line class="spoke" x1="50" y1="53" x2="17" y2="79" data-rel="erivan" />
+            <line class="spoke" x1="50" y1="53" x2="83" y2="79" data-rel="calico" />
+          </svg>
+
+          <span class="edge-label" style="left:29%; top:44%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
+          <span class="edge-label" style="left:71%; top:44%;" data-rel="silvano calico">最堅固的後盾</span>
+          <span class="edge-label" style="left:50%; top:71.5%;" data-rel="erivan calico">日常鬥嘴</span>
+
+          <button type="button" class="node node-center" data-select="home" aria-pressed="true" aria-label="Merzades 家族總覽">
+            <span class="name">Merzades</span>
+            <span class="role">家族總覽</span>
+          </button>
+          <button type="button" class="node node-s" data-select="silvano" aria-pressed="false" aria-label="Silvano，大哥，沙">
+            <span class="name">Silvano</span>
+            <span class="role">大哥 · 沙</span>
+          </button>
+          <button type="button" class="node node-e" data-select="erivan" aria-pressed="false" aria-label="Erivan，二哥，木偶">
+            <span class="name">Erivan</span>
+            <span class="role">二哥 · 木偶</span>
+          </button>
+          <button type="button" class="node node-c" data-select="calico" aria-pressed="false" aria-label="Calico，小弟，羽蛾">
+            <span class="name">Calico</span>
+            <span class="role">小弟 · 羽蛾</span>
+          </button>
+        </div>
+
+        <aside class="detail" id="detail" aria-live="polite"></aside>
+      </section>
+    </main>
+
+    <script>
+      var PEOPLE = {
+        home: {
+          accent: "var(--accent-home)",
+          title: "Merzades 家族",
+          badge: "家族總覽",
+          text: "三兄弟，三段人生，一個家。三人各自走過截然不同的人生，死後以沙、木偶與羽蛾的姿態重逢——同一個屋簷下，三段關係各自精彩。"
+        },
+        silvano: {
+          accent: "var(--accent-s)",
+          title: "Silvano",
+          badge: "大哥 · 沙之惡魔",
+          hook: "把『守住家族』當成信條的長兄",
+          teaser: "右臉的裂痕，是他怎麼也抹不掉的印記。",
+          tags: ["沙化能力", "家族支柱", "沉穩可靠", "惡趣味玩笑"],
+          high: [
+            "身體介於動力沙與咖啡渣之間，能迅速重組；右臉的裂痕是無法消失的印記。",
+            "喜歡開玩笑看別人尷尬，常問人喜不喜歡海邊，說要送人「海景第一排」。",
+            "生前經營建築公司。"
+          ],
+          rel: [
+            { id: "erivan", role: "二哥", text: "責任分工、長期相互依賴——Erivan 在實務上補足大哥，大哥則是讓 Erivan 腦中噪音安靜下來的存在。" },
+            { id: "calico", role: "小弟", text: "Calico 最堅固的後盾——小弟的無條件依賴，讓大哥的守護者定位更加堅定。" }
+          ]
+        },
+        erivan: {
+          accent: "var(--accent-e)",
+          title: "Erivan",
+          badge: "二哥 · 木偶惡魔",
+          hook: "在冷峻世界裡守護平靜的二哥",
+          teaser: "左眼窩裡的紫色小花，只在想念家人時綻放。",
+          tags: ["過度共感", "木質機械人偶", "冷靜吐槽", "蜂蜜與罐頭"],
+          high: [
+            "左眼窩生著紫色小花，開心、害羞或思念家人時會綻放。",
+            "客氣禮貌卻帶距離感，遇到無意義的對話會冷靜吐槽。",
+            "身高 212 cm，生前任職公務體系。"
+          ],
+          rel: [
+            { id: "silvano", role: "大哥", text: "長期相互依賴的責任分工——他在實務上補足大哥，大哥則是讓他腦中噪音安靜下來的存在。" },
+            { id: "calico", role: "小弟", text: "日常鬥嘴的組合——Calico 最愛惹他，他嘴上嫌棄，卻總是無底線縱容。" }
+          ]
+        },
+        calico: {
+          accent: "var(--accent-c)",
+          title: "Calico",
+          badge: "小弟 · 羽蛾惡魔",
+          hook: "嘴砲滿點、家人是唯一底線的小弟",
+          teaser: "平時戴著特製眼罩——因為他的雙眼會引發怒意。",
+          tags: ["地下羽球明星", "致怒雙眼", "致敏鱗粉", "喜歡甜品"],
+          high: [
+            "有三對羽狀翅膀與觸角，平時戴特製眼罩，遮住會引發怒意的雙眼。",
+            "鱗粉與致怒效果對兩位哥哥無效。",
+            "怕泡水，身高 144 cm。"
+          ],
+          rel: [
+            { id: "silvano", role: "大哥", text: "最堅固的後盾與無條件的依賴——大哥的守護，也因他而更加堅定。" },
+            { id: "erivan", role: "二哥", text: "日常鬥嘴的組合——他最愛惹二哥，二哥嘴上嫌棄，卻無底線縱容他。" }
+          ]
+        }
+      };
+      var ORDER = ["silvano", "erivan", "calico"];
+      var graph = document.getElementById("graph");
+      var detail = document.getElementById("detail");
+      var nodes = graph.querySelectorAll("[data-select]");
+
+      function esc(s) {
+        return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+      }
+
+      function render(id) {
+        var p = PEOPLE[id];
+        detail.style.setProperty("--accent", p.accent);
+        var html = '<div class="detail-inner">';
+        html += '<div class="d-head"><h2 class="d-title">' + esc(p.title) + '</h2>';
+        html += '<span class="d-badge">' + esc(p.badge) + '</span></div>';
+        if (id === "home") {
+          html += '<p class="d-text">' + esc(p.text) + '</p>';
+          html += '<div class="d-list">';
+          ORDER.forEach(function (k) {
+            var b = PEOPLE[k];
+            html += '<button type="button" class="d-row" data-select="' + k + '">'
+              + '<span class="r-top"><span class="r-name">' + esc(b.title) + '</span>'
+              + '<span class="r-role">' + esc(b.badge) + '</span>'
+              + '<span class="r-go">看介紹</span></span>'
+              + '<span class="r-teaser">' + esc(b.hook) + '——' + esc(b.teaser) + '</span></button>';
+          });
+          html += '</div>';
+          html += '<p class="d-pick">點一位兄弟，看看他和另外兩人的關係。</p>';
+        } else {
+          html += '<p class="d-hook">' + esc(p.hook) + '</p>';
+          html += '<div class="tags">';
+          p.tags.forEach(function (t) {
+            html += '<span class="tag">' + esc(t) + '</span>';
+          });
+          html += '</div>';
+          html += '<div class="sec-label">亮點</div><ul class="d-high">';
+          p.high.forEach(function (h) {
+            html += '<li>' + esc(h) + '</li>';
+          });
+          html += '</ul>';
+          html += '<div class="d-rel"><div class="sec-label">兄弟關係</div><div class="rel-cards">';
+          p.rel.forEach(function (r) {
+            var o = PEOPLE[r.id];
+            html += '<button type="button" class="rel-card" data-select="' + r.id + '">'
+              + '<span class="rc-head"><span class="rc-name">' + esc(o.title) + '</span>'
+              + '<span class="rc-role">' + esc(r.role) + '</span>'
+              + '<span class="rc-go">看他</span></span>'
+              + '<span class="rc-text">' + esc(r.text) + '</span></button>';
+          });
+          html += '</div></div>';
+          html += '<p class="d-more">完整檔案在下方，劇透內容收在角色頁裡。</p>';
+        }
+        html += '</div>';
+        detail.innerHTML = html;
+        detail.querySelectorAll("[data-select]").forEach(function (btn) {
+          btn.addEventListener("click", function () { select(btn.getAttribute("data-select")); });
+        });
+      }
+
+      function select(id) {
+        graph.setAttribute("data-active", id);
+        nodes.forEach(function (n) {
+          n.setAttribute("aria-pressed", n.getAttribute("data-select") === id ? "true" : "false");
+        });
+        render(id);
+      }
+
+      nodes.forEach(function (n) {
+        n.addEventListener("click", function () { select(n.getAttribute("data-select")); });
+        n.addEventListener("focus", function () { select(n.getAttribute("data-select")); });
+      });
+
+      render("home");
+    </script>
+  </body>
+</html>
