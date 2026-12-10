@@ -1,0 +1,547 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Merzades TMI 籤筒</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Serif+SC:wght@500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  button { min-height: 2.75rem; }
+  :root{
+    --page-bg:#f4efe6;
+    --card-bg:#ffffff;
+    --ink:#2b2b26;
+    --muted:#6f6a5e;
+    --heading:#1e4d3b;
+    --border:#cbb99f;
+    --border-soft:#e6dccb;
+    --btn-bg:#1e4d3b;
+    --btn-ink:#ffffff;
+    --slip-bg:#fffdf7;
+    --gold:#b98a1e;
+    --gold-bg:#fdf6dd;
+    --track:#efe9db;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --page-bg:#101512;
+      --card-bg:#1a211d;
+      --ink:#ece9e0;
+      --muted:#a8a294;
+      --heading:#9fd3b4;
+      --border:#5d5342;
+      --border-soft:#3a443c;
+      --btn-bg:#2e7a5a;
+      --btn-ink:#ffffff;
+      --slip-bg:#222a24;
+      --gold:#e3c15c;
+      --gold-bg:#33301e;
+      --track:#2a332c;
+      color-scheme: dark;
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--page-bg);
+    color:var(--ink);
+    font-family:"Noto Serif TC","Noto Serif SC",Georgia,"Times New Roman",serif;
+    padding:16px 12px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  .card{
+    max-width:880px;
+    margin:0 auto;
+    background:var(--card-bg);
+    border:1px solid var(--border);
+    border-radius:24px;
+    padding:26px 30px 28px;
+    box-shadow:0 10px 30px rgba(60,45,20,.08);
+  }
+  header.top{
+    display:flex;
+    align-items:flex-start;
+    justify-content:space-between;
+    gap:16px;
+  }
+  h1{
+    margin:0;
+    font-size:clamp(1.7rem,4.5vw,2.3rem);
+    font-weight:900;
+    letter-spacing:.04em;
+    color:var(--heading);
+    line-height:1.15;
+  }
+  .lang-btn{
+    flex:0 0 auto;
+    border:1px solid var(--border);
+    background:transparent;
+    color:var(--heading);
+    font-family:inherit;
+    font-weight:700;
+    font-size:.92rem;
+    border-radius:999px;
+    padding:8px 18px;
+    cursor:pointer;
+    min-width:76px;
+  }
+  .lang-btn:hover{border-color:var(--heading)}
+  .lang-btn:focus-visible, .draw-btn:focus-visible{outline:3px solid var(--gold); outline-offset:2px}
+  .intro{
+    margin:12px 0 0;
+    font-size:1.02rem;
+    line-height:1.75;
+    color:var(--muted);
+    max-width:42em;
+  }
+  .stage{
+    display:flex;
+    gap:30px;
+    margin-top:22px;
+    align-items:stretch;
+  }
+  .tube-side{
+    flex:0 0 248px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    text-align:center;
+  }
+  .tube-wrap{
+    width:190px;
+    height:228px;
+    display:flex;
+    align-items:flex-end;
+    justify-content:center;
+  }
+  .tube-wrap svg{width:190px;height:228px;overflow:visible;display:block}
+  .tube-svg{transform-origin:50% 85%}
+  .shaking .tube-svg{animation:shake .62s ease-in-out}
+  @keyframes shake{
+    0%,100%{transform:rotate(0deg) translateX(0)}
+    15%{transform:rotate(-5deg) translateX(-5px)}
+    30%{transform:rotate(5deg) translateX(5px)}
+    45%{transform:rotate(-6deg) translateX(-6px)}
+    60%{transform:rotate(6deg) translateX(6px)}
+    75%{transform:rotate(-3deg) translateX(-3px)}
+    90%{transform:rotate(3deg) translateX(3px)}
+  }
+  #risingStick{transition:transform .55s cubic-bezier(.2,.9,.3,1.2)}
+  .rising #risingStick{transform:translateY(-34px)}
+  .draw-btn{
+    margin-top:14px;
+    background:var(--btn-bg);
+    color:var(--btn-ink);
+    border:none;
+    font-family:inherit;
+    font-size:1.05rem;
+    font-weight:700;
+    letter-spacing:.06em;
+    border-radius:999px;
+    padding:12px 30px;
+    cursor:pointer;
+    min-width:168px;
+  }
+  .draw-btn:hover{filter:brightness(1.08)}
+  .draw-btn:disabled{opacity:.55;cursor:wait}
+  .counter{
+    margin-top:12px;
+    font-size:.88rem;
+    color:var(--muted);
+    letter-spacing:.05em;
+  }
+  .counter b{color:var(--heading);font-weight:700}
+  .reshuffle-note{
+    margin-top:4px;
+    font-size:.8rem;
+    color:var(--muted);
+    min-height:1.2em;
+  }
+  .slip-side{flex:1 1 auto; min-width:0; display:flex}
+  .slip{
+    flex:1;
+    width:100%;
+    border:1.5px solid var(--border-soft);
+    border-radius:18px;
+    background:var(--slip-bg);
+    padding:24px 26px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    position:relative;
+    overflow:hidden;
+  }
+  .slip::before{
+    content:"";
+    position:absolute; left:0; top:0; bottom:0; width:6px;
+    background:var(--accent,#cbb99f);
+  }
+  .slip.placeholder{
+    align-items:center;
+    text-align:center;
+    border-style:dashed;
+    justify-content:center;
+  }
+  .slip.placeholder::before{display:none}
+  .placeholder-text{color:var(--muted); line-height:1.8; font-size:.98rem; margin:0; max-width:22em}
+  .placeholder-line{width:44px;height:1px;background:var(--border);margin:0 auto 14px}
+  .slip-head{
+    display:flex; align-items:flex-start; justify-content:space-between; gap:12px; flex-wrap:wrap;
+  }
+  .brother-name{
+    font-size:1.55rem; font-weight:900; color:var(--heading); line-height:1.2; margin:0;
+  }
+  .brother-sub{
+    margin-top:5px; font-size:.92rem; color:var(--accent-ink,var(--muted)); letter-spacing:.08em; font-weight:600;
+  }
+  .rarity{
+    flex:0 0 auto;
+    font-size:.8rem; font-weight:700; letter-spacing:.1em;
+    border:1px solid var(--border);
+    color:var(--muted);
+    border-radius:999px; padding:5px 12px; line-height:1.4;
+    background:transparent;
+  }
+  .rarity.rare{
+    border-color:var(--gold); color:var(--gold); background:var(--gold-bg);
+  }
+  .slip.rare{
+    border-color:var(--gold);
+    box-shadow:0 0 0 1px var(--gold) inset, 0 8px 22px rgba(185,138,30,.14);
+  }
+  .slip-text{
+    margin:18px 0 0;
+    font-size:1.13rem;
+    line-height:1.85;
+  }
+  .slip-no{
+    margin-top:18px; font-size:.8rem; color:var(--muted); letter-spacing:.06em;
+  }
+  .slip.reveal{animation:reveal .5s ease both}
+  @keyframes reveal{
+    from{opacity:0; transform:translateY(10px)}
+    to{opacity:1; transform:translateY(0)}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .shaking .tube-svg{animation:none}
+    #risingStick{transition:none}
+    .slip.reveal{animation:none}
+  }
+  @media (max-width:640px){
+    body{padding:10px 8px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+    .card{padding:20px 18px 22px; border-radius:22px}
+    .stage{flex-direction:column; gap:18px; align-items:center}
+    .tube-side{flex:none}
+    .tube-wrap{width:158px;height:192px}
+    .tube-wrap svg{width:158px;height:192px}
+    .slip-side{width:100%}
+    .slip{padding:20px 18px 20px 22px}
+    .brother-name{font-size:1.35rem}
+    .slip-text{font-size:1.05rem}
+    .intro{font-size:.97rem}
+  }
+</style>
+</head>
+<body>
+<main class="card">
+  <header class="top">
+    <h1 id="ui-title">TMI 籤筒</h1>
+    <button type="button" class="lang-btn" id="langBtn" aria-label="Switch language">EN</button>
+  </header>
+  <p class="intro" id="ui-intro">籤筒裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。</p>
+
+  <div class="stage">
+    <div class="tube-side">
+      <div class="tube-wrap" id="tubeWrap" aria-hidden="true">
+        <svg class="tube-svg" viewBox="0 0 200 230" role="presentation">
+          <!-- bamboo sticks -->
+          <g stroke-linecap="round">
+            <rect x="52" y="34" width="9" height="92" rx="4" fill="#d9b978" transform="rotate(-9 56 126)"/>
+            <rect x="70" y="22" width="9" height="104" rx="4" fill="#c9a556" transform="rotate(-4 74 126)"/>
+            <rect x="118" y="26" width="9" height="100" rx="4" fill="#d9b978" transform="rotate(5 122 126)"/>
+            <rect x="136" y="38" width="9" height="88" rx="4" fill="#c9a556" transform="rotate(10 140 126)"/>
+            <rect x="86" y="30" width="9" height="96" rx="4" fill="#e2c98c" transform="rotate(-1 90 126)"/>
+          </g>
+          <!-- the stick that rises -->
+          <g id="risingStick">
+            <rect x="99" y="12" width="10" height="118" rx="5" fill="#b98a1e"/>
+            <rect x="99" y="12" width="10" height="20" rx="5" fill="#8a2f23"/>
+          </g>
+          <!-- cylinder body -->
+          <path d="M48 108 L58 208 Q59 222 73 222 L127 222 Q141 222 142 208 L152 108 Z" fill="#7a4f2a"/>
+          <path d="M48 108 L58 208 Q59 222 73 222 L127 222 Q141 222 142 208 L152 108 Z" fill="none" stroke="#5d3a1e" stroke-width="2"/>
+          <ellipse cx="100" cy="108" rx="52" ry="10" fill="#96683c"/>
+          <ellipse cx="100" cy="108" rx="52" ry="10" fill="none" stroke="#5d3a1e" stroke-width="2"/>
+          <ellipse cx="100" cy="107" rx="42" ry="7" fill="#4a2f18"/>
+          <path d="M54 150 L146 150" stroke="#5d3a1e" stroke-width="3" opacity=".55"/>
+          <path d="M57 186 L143 186" stroke="#5d3a1e" stroke-width="3" opacity=".55"/>
+          <text x="100" y="172" text-anchor="middle" font-family="inherit" font-size="19" font-weight="700" fill="#f3e3bd" letter-spacing="4">籤</text>
+        </svg>
+      </div>
+      <button type="button" class="draw-btn" id="drawBtn">搖一支籤</button>
+      <div class="counter" id="counter"></div>
+      <div class="reshuffle-note" id="reshuffleNote"></div>
+    </div>
+
+    <div class="slip-side">
+      <section class="slip placeholder" id="slip" aria-live="polite" aria-atomic="true">
+        <div>
+          <div class="placeholder-line"></div>
+          <p class="placeholder-text" id="placeholderText">筒裡一共 35 支籤。搖一支，看看今天抽到誰的冷門知識。</p>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  var BROTHERS = {
+    silvano: { name:"Silvano", subZh:"大哥 · 沙", subEn:"Eldest · Sand", accent:"#b5893c", accentInk:"#8f6a24" },
+    erivan:  { name:"Erivan",  subZh:"二哥 · 木偶", subEn:"Middle · Puppet", accent:"#8b5e3c", accentInk:"#7a4e2c" },
+    calico:  { name:"Calico",  subZh:"小弟 · 羽蛾", subEn:"Youngest · Moth", accent:"#7d6ba8", accentInk:"#63538c" }
+  };
+
+  var ENTRIES = [
+    /* SILVANO */
+    {b:"silvano", rare:true,  zh:"Silvano 這個名字其實來自咖啡機品牌。", en:"The name Silvano actually comes from an espresso machine brand."},
+    {b:"silvano", rare:true,  zh:"沙量過量變成沙漏型身材時，部分原因是潛意識覺得柔軟能讓家人安心。", en:"When excess sand gives him an hourglass figure, part of the reason is a subconscious belief that softness puts his family at ease."},
+    {b:"silvano", rare:false, zh:"暴走前臉會先從右嘴角裂痕掉起、接著掉下顎，掉半張臉左右才停，再換手或腰掉。", en:"Before going berserk, his face crumbles starting from the crack at his right mouth, then his jaw; it stops around half his face, then an arm or his waist starts falling instead."},
+    {b:"silvano", rare:false, zh:"寄生角第 5 日像半夢半醒的雕像，聽得見聲音但反應遲鈍。", en:"On day 5 of the parasitic horn cycle he is like a half-asleep statue: he can hear, but reacts very slowly."},
+    {b:"silvano", rare:false, zh:"很怕金屬與金屬摩擦的聲音，聽見了會超不舒服。", en:"He hates the sound of metal scraping metal; hearing it makes him deeply uncomfortable."},
+    {b:"silvano", rare:false, zh:"除了碰到底線，什麼事情都慢半拍，包括害羞。", en:"Unless his bottom line is crossed, he is half a beat slow at everything — including getting embarrassed."},
+    {b:"silvano", rare:false, zh:"他是無性戀。", en:"He is asexual."},
+    {b:"silvano", rare:false, zh:"喜歡清蒸海鮮類，超愛吃貝類。", en:"He likes steamed seafood and absolutely loves shellfish."},
+    {b:"silvano", rare:false, zh:"失能期時幾乎跟失智老人沒兩樣，但仍認得出家人的聲音和動靜。", en:"During his incapacitated phase he is almost like a dementia patient, yet he still recognizes his family's voices and movements."},
+    {b:"silvano", rare:false, zh:"對他的請求不要太奇怪的話，他基本上都會答應。", en:"As long as a request is not too strange, he will basically agree to it."},
+    {b:"silvano", rare:false, zh:"其實還蠻黏人的，是默默貼過去那種。", en:"He is actually quite clingy — the type who silently sidles up next to you."},
+    {b:"silvano", rare:false, zh:"會出門串門子，但通常記不住人家名字。", en:"He goes visiting neighbors, but usually cannot remember their names."},
+    {b:"silvano", rare:false, zh:"會很自然地混進社交場合，只為了蹭點吃的帶給家人。", en:"He blends naturally into social gatherings, purely to scrounge some food to bring home to his family."},
+    /* ERIVAN */
+    {b:"erivan", rare:true,  zh:"名字來源是冷門小國的地名。", en:"His name comes from a place in an obscure small country."},
+    {b:"erivan", rare:false, zh:"沒有虎牙，牙齒整齊得像模型一樣。", en:"He has no fangs; his teeth are as neat as a model's."},
+    {b:"erivan", rare:false, zh:"左眼窩下方枝條在他開心的時候會長小紫花，有時候開過頭還會變成白色的。", en:"When he is happy, the branches below his left eye socket grow small purple flowers; sometimes they overbloom and turn white."},
+    {b:"erivan", rare:false, zh:"眼球還在，但因為常彈出來，索性不裝回去。", en:"His eyeball still exists, but it pops out so often he has given up putting it back."},
+    {b:"erivan", rare:false, zh:"衣服有好幾層：「外套 → 吊帶 → 馬甲 → 襯衫」。", en:"His outfit has many layers: coat, suspenders, vest, shirt."},
+    {b:"erivan", rare:false, zh:"生前除掉壞人不是為了正義，只是為了讓腦內的噪音安靜下來。", en:"In life, he eliminated bad people not for justice, but to quiet the noise in his head."},
+    {b:"erivan", rare:false, zh:"他是半性戀。", en:"He is demisexual."},
+    {b:"erivan", rare:false, zh:"喜歡蜂蜜蛋糕等蜂蜜製品。", en:"He likes honey cake and other honey products."},
+    {b:"erivan", rare:true,  zh:"有私人地下室，但不太適合參觀。", en:"He has a private basement. Tours are not recommended."},
+    {b:"erivan", rare:false, zh:"枝條並不具有自我意識，所有行動皆為他本人操控。", en:"His branches have no self-awareness; every movement is controlled by him personally."},
+    {b:"erivan", rare:false, zh:"沒什麼自信。", en:"He does not have much self-confidence."},
+    {b:"erivan", rare:false, zh:"需要打架時還挺暴力的，物理至上。", en:"When a fight is necessary he is quite violent — physics first."},
+    {b:"erivan", rare:false, zh:"會肘擊讓他不爽的人（限熟人）。", en:"He will elbow people who annoy him (close acquaintances only)."},
+    /* CALICO */
+    {b:"calico", rare:true,  zh:"名字原意是三花貓。", en:"His name originally means calico cat."},
+    {b:"calico", rare:false, zh:"覺得身上的裂口超酷，誰同情或溫柔安撫就會被他靠腰。", en:"He thinks the cracks on his body are super cool; anyone who pities or gently comforts him gets cursed out."},
+    {b:"calico", rare:false, zh:"還沒有變聲就死了。", en:"He died before his voice changed."},
+    {b:"calico", rare:false, zh:"喜歡藍、綠，其餘顏色因為色弱看不清。", en:"He likes blue and green; other colors are hard for him to distinguish due to color weakness."},
+    {b:"calico", rare:false, zh:"喜歡吃甜的但不是味覺死亡，該是鹹的東西就應該要是鹹的。", en:"He loves sweets, but his taste buds are not dead: salty things should stay salty."},
+    {b:"calico", rare:false, zh:"他是自性戀。", en:"He is autosexual."},
+    {b:"calico", rare:false, zh:"他知道自己很帥，不用人提醒。", en:"He knows he is handsome; no reminders needed."},
+    {b:"calico", rare:false, zh:"他誰都不怕，但有點怕生氣時的二哥。", en:"He fears no one — except Erivan when he is angry, a little."},
+    {b:"calico", rare:true,  zh:"直到後來才知道自己的眼睛各自有不同的能力。", en:"Only later did he learn that each of his eyes has a different ability."}
+  ];
+
+  var TOTAL = ENTRIES.length;
+
+  var UI = {
+    zh: {
+      title:"TMI 籤筒",
+      intro:"籤筒裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。",
+      draw:"搖一支籤",
+      drawAgain:"再搖一支",
+      placeholder:"筒裡一共 " + TOTAL + " 支籤。搖一支，看看今天抽到誰的冷門知識。",
+      common:"普通籤",
+      rare:"稀有籤",
+      counter:function(x){ return "已抽 <b>" + x + "</b> / " + TOTAL; },
+      reshuffled:"籤筒抽完了，已經重新洗過一輪。",
+      stickNo:function(n){ return "第 " + n + " 支籤"; },
+      toggleLabel:"EN"
+    },
+    en: {
+      title:"TMI Fortune Sticks",
+      intro:"These sticks hold obscure trivia that may not appear on the character pages. Whatever you draw, consider yourself a little closer to them.",
+      draw:"Shake a stick",
+      drawAgain:"Shake again",
+      placeholder:"There are " + TOTAL + " sticks in the tube. Shake one out and see whose obscure trivia you get today.",
+      common:"Common",
+      rare:"Rare",
+      counter:function(x){ return "Drawn <b>" + x + "</b> / " + TOTAL; },
+      reshuffled:"The tube is empty — all sticks have been reshuffled.",
+      stickNo:function(n){ return "Stick No. " + n; },
+      toggleLabel:"中文"
+    }
+  };
+
+  var STORAGE_KEY = "merzades-tmi-lang";
+
+  function initialLang(){
+    try{
+      var q = new URLSearchParams(window.location.search).get("lang");
+      if(q === "en" || q === "zh") return q;
+    }catch(e){}
+    try{
+      var saved = window.localStorage.getItem(STORAGE_KEY);
+      if(saved === "en" || saved === "zh") return saved;
+    }catch(e){}
+    return "zh";
+  }
+
+  var lang = initialLang();
+  var pool = [];
+  var drawnCount = 0;
+  var current = null; /* {entry, number} */
+  var busy = false;
+  var hasDrawn = false;
+
+  var el = {
+    title: document.getElementById("ui-title"),
+    intro: document.getElementById("ui-intro"),
+    langBtn: document.getElementById("langBtn"),
+    drawBtn: document.getElementById("drawBtn"),
+    counter: document.getElementById("counter"),
+    note: document.getElementById("reshuffleNote"),
+    slip: document.getElementById("slip"),
+    tubeWrap: document.getElementById("tubeWrap")
+  };
+
+  function shuffle(arr){
+    for(var i = arr.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var t = arr[i]; arr[i] = arr[j]; arr[j] = t;
+    }
+    return arr;
+  }
+  function refill(){
+    pool = shuffle(ENTRIES.map(function(_, i){ return i; }));
+  }
+  refill();
+
+  function reducedMotion(){
+    return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function renderStatic(){
+    var t = UI[lang];
+    document.documentElement.lang = (lang === "zh") ? "zh-Hant" : "en";
+    el.title.textContent = t.title;
+    el.intro.textContent = t.intro;
+    el.langBtn.textContent = t.toggleLabel;
+    el.langBtn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切換成中文");
+    el.drawBtn.textContent = hasDrawn ? t.drawAgain : t.draw;
+    el.counter.innerHTML = t.counter(drawnCount);
+  }
+
+  function renderSlip(animate){
+    var t = UI[lang];
+    if(!current){
+      el.slip.className = "slip placeholder";
+      el.slip.style.removeProperty("--accent");
+      el.slip.innerHTML = "";
+      var wrap = document.createElement("div");
+      var line = document.createElement("div");
+      line.className = "placeholder-line";
+      var p = document.createElement("p");
+      p.className = "placeholder-text";
+      p.textContent = t.placeholder;
+      wrap.appendChild(line);
+      wrap.appendChild(p);
+      el.slip.appendChild(wrap);
+      return;
+    }
+    var entry = current.entry;
+    var bro = BROTHERS[entry.b];
+    el.slip.className = "slip" + (entry.rare ? " rare" : "") + (animate ? " reveal" : "");
+    el.slip.style.setProperty("--accent", bro.accent);
+    el.slip.style.setProperty("--accent-ink", bro.accentInk);
+    el.slip.innerHTML = "";
+
+    var head = document.createElement("div");
+    head.className = "slip-head";
+    var who = document.createElement("div");
+    var name = document.createElement("p");
+    name.className = "brother-name";
+    name.textContent = bro.name;
+    var sub = document.createElement("div");
+    sub.className = "brother-sub";
+    sub.textContent = (lang === "zh") ? bro.subZh : bro.subEn;
+    who.appendChild(name);
+    who.appendChild(sub);
+    var rarity = document.createElement("span");
+    rarity.className = "rarity" + (entry.rare ? " rare" : "");
+    rarity.textContent = entry.rare ? t.rare : t.common;
+    head.appendChild(who);
+    head.appendChild(rarity);
+
+    var text = document.createElement("p");
+    text.className = "slip-text";
+    text.textContent = (lang === "zh") ? entry.zh : entry.en;
+
+    var no = document.createElement("div");
+    no.className = "slip-no";
+    no.textContent = t.stickNo(current.number);
+
+    el.slip.appendChild(head);
+    el.slip.appendChild(text);
+    el.slip.appendChild(no);
+  }
+
+  function draw(){
+    if(busy) return;
+    var reshuffled = false;
+    if(pool.length === 0){
+      refill();
+      drawnCount = 0;
+      reshuffled = true;
+    }
+    var idx = pool.pop();
+    drawnCount += 1;
+    hasDrawn = true;
+    current = { entry: ENTRIES[idx], number: idx + 1 };
+    el.note.textContent = reshuffled ? UI[lang].reshuffled : "";
+
+    if(reducedMotion()){
+      renderStatic();
+      renderSlip(false);
+      return;
+    }
+    busy = true;
+    el.drawBtn.disabled = true;
+    el.tubeWrap.classList.remove("rising");
+    el.tubeWrap.classList.add("shaking");
+    window.setTimeout(function(){
+      el.tubeWrap.classList.remove("shaking");
+      el.tubeWrap.classList.add("rising");
+      renderStatic();
+      renderSlip(true);
+      window.setTimeout(function(){
+        el.tubeWrap.classList.remove("rising");
+        busy = false;
+        el.drawBtn.disabled = false;
+      }, 620);
+    }, 660);
+  }
+
+  el.drawBtn.addEventListener("click", draw);
+  el.langBtn.addEventListener("click", function(){
+    lang = (lang === "zh") ? "en" : "zh";
+    try{ window.localStorage.setItem(STORAGE_KEY, lang); }catch(e){}
+    renderStatic();
+    renderSlip(false);
+    if(current){ /* keep reshuffle note language fresh */ }
+  });
+
+  renderStatic();
+  renderSlip(false);
+})();
+</script>
+</body>
+</html>
