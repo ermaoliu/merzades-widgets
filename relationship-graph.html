@@ -223,6 +223,12 @@
       .graph[data-active="erivan"]  .edge-label:not([data-rel~="erivan"]),
       .graph[data-active="calico"]  .edge-label:not([data-rel~="calico"]) { opacity: .35; }
 
+      /* edge label positions (CSS-driven so breakpoints can move them clear
+         of the center node and the graph edges) */
+      .edge-label[data-edge="se"] { left: 23%; top: 42%; }
+      .edge-label[data-edge="sc"] { left: 77%; top: 42%; }
+      .edge-label[data-edge="ec"] { left: 50%; top: 71%; }
+
       /* ---------- nodes ---------- */
       .node {
         position: absolute;
@@ -270,11 +276,16 @@
       .node-center {
         left: 50%; top: 52%;
         width: 104px; height: 104px;
-        padding: 8px 4px 7px;
+        min-width: 104px; max-width: 104px;
+        min-height: 104px; max-height: 104px;
+        aspect-ratio: 1 / 1;
+        flex: none;
+        padding: 8px 10px 7px;
         border-radius: 50%;
         background: var(--center-bg);
         border-color: var(--brown);
         color: #fdf6e3;
+        text-align: center;
         animation-delay: 0s;
         z-index: 3;
       }
@@ -461,7 +472,13 @@
       body[data-lang="en"] .d-row .r-role { font-size: 10.5px; letter-spacing: .03em; }
       body[data-lang="en"] .rel-card .rc-role { letter-spacing: .03em; }
       body[data-lang="en"] .node { width: 132px; }
-      body[data-lang="en"] .node-center { width: 104px; height: 104px; }
+      body[data-lang="en"] .node-center {
+        width: 104px; height: 104px;
+        min-width: 104px; max-width: 104px;
+        min-height: 104px; max-height: 104px;
+        aspect-ratio: 1 / 1;
+        border-radius: 50%;
+      }
 
       /* ---------- narrow / mobile ---------- */
       @media (max-width: 640px) {
@@ -474,13 +491,29 @@
         header { margin-bottom: 8px; }
         .stage { gap: 10px; }
         .graph { height: 320px; }
-        .node { width: 104px; max-width: 112px; padding: 8px 4px 7px; border-radius: 13px; }
+        .node { width: 100px; max-width: 104px; padding: 8px 4px 7px; border-radius: 13px; }
         .node .name { font-size: 14.5px; }
         .node .role { font-size: 10.5px; }
-        .node-center { width: 88px; height: 88px; }
+        /* pull the bottom brothers inward so their cards keep clear of the
+           graph border on narrow screens */
+        .node-e { left: 21%; }
+        .node-c { left: 79%; }
+        /* center node stays a true circle on mobile too */
+        .node-center {
+          width: 92px; height: 92px;
+          min-width: 92px; max-width: 92px;
+          min-height: 92px; max-height: 92px;
+          aspect-ratio: 1 / 1;
+          border-radius: 50%;
+          padding: 6px 8px 5px;
+        }
         .node-center .name { font-size: 12.5px; }
         .node-center .role { font-size: 10.5px; }
         .edge-label { font-size: 10px; padding: 1px 6px; }
+        /* side labels move outward and up, clear of the center circle */
+        .edge-label[data-edge="se"] { left: 18%; top: 33%; }
+        .edge-label[data-edge="sc"] { left: 82%; top: 33%; }
+        .edge-label[data-edge="ec"] { left: 50%; top: 70%; }
         .detail { padding: 11px 12px; }
         .d-text { font-size: 12.5px; }
         .d-hook { font-size: 14.5px; }
@@ -493,8 +526,14 @@
         body[data-lang="en"] .edge-label { font-size: 9.5px; padding: 1px 5px; }
         body[data-lang="en"] .d-hook { font-size: 13.5px; }
         body[data-lang="en"] .d-high li { font-size: 11.5px; }
-        body[data-lang="en"] .node { width: 112px; }
-        body[data-lang="en"] .node-center { width: 88px; height: 88px; }
+        body[data-lang="en"] .node { width: 104px; max-width: 104px; }
+        body[data-lang="en"] .node-center {
+          width: 92px; height: 92px;
+          min-width: 92px; max-width: 92px;
+          min-height: 92px; max-height: 92px;
+          aspect-ratio: 1 / 1;
+          border-radius: 50%;
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -530,9 +569,9 @@
             <line class="spoke" x1="50" y1="52" x2="81" y2="80" data-rel="calico" />
           </svg>
 
-          <span class="edge-label" data-edge="se" style="left:23%; top:42%;" data-rel="silvano erivan">責任分工</span>
-          <span class="edge-label" data-edge="sc" style="left:77%; top:42%;" data-rel="silvano calico">最堅固的後盾</span>
-          <span class="edge-label" data-edge="ec" style="left:50%; top:71%;" data-rel="erivan calico">日常鬥嘴</span>
+          <span class="edge-label" data-edge="se" data-rel="silvano erivan">責任分工</span>
+          <span class="edge-label" data-edge="sc" data-rel="silvano calico">最堅固的後盾</span>
+          <span class="edge-label" data-edge="ec" data-rel="erivan calico">日常鬥嘴</span>
 
           <button type="button" class="node node-center" data-select="home" aria-pressed="true" aria-label="Merzades 家族總覽">
             <span class="name">Merzades</span>
