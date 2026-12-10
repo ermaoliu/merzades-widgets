@@ -44,7 +44,7 @@
           --line: #8a7a58;
           --line-dim: #31453a;
           --accent-home: #8fc79e;
-          --center-bg: #35684a;
+          --center-bg: #2e5c40;
           --accent-s: #d9a84e;
           --accent-e: #cf9a5f;
           --accent-c: #a89ed8;
@@ -53,7 +53,7 @@
         }
       }
       * { box-sizing: border-box; }
-      html, body { margin: 0; }
+      html, body { margin: 0; overflow-x: clip; }
       body {
         background: var(--bg);
         color: var(--ink);
@@ -66,7 +66,8 @@
          so its rounded corners stay visible inside Notion's square embed block */
       .wrap {
         position: relative;
-        max-width: 980px;
+        max-width: 1140px;
+        container-type: inline-size;
         margin: 0 auto;
         padding: 12px 14px 14px;
         background: var(--card-outer);
@@ -136,15 +137,24 @@
       /* ---------- stage layout ---------- */
       .stage {
         display: grid;
-        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        grid-template-columns: minmax(0, 1fr);
         gap: 12px;
-        align-items: stretch;
+        align-items: start;
+      }
+      .stage > * { min-width: 0; }
+      /* side-by-side only in wide containers (e.g. a full-width desktop embed);
+         narrower embeds stack so the detail panel is never squeezed or clipped */
+      @container (min-width: 980px) {
+        .stage {
+          grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+          align-items: stretch;
+        }
       }
 
       /* ---------- graph ---------- */
       .graph {
         position: relative;
-        height: 424px;
+        height: 340px;
         min-height: 0;
         background: var(--bg-soft);
         border: 1px solid var(--line-dim);
@@ -162,6 +172,7 @@
       .graph svg {
         position: absolute; inset: 0;
         width: 100%; height: 100%;
+        z-index: 0;
       }
       .graph line {
         stroke: var(--line);
@@ -188,11 +199,12 @@
 
       .edge-label {
         position: absolute;
+        z-index: 1;
         transform: translate(-50%, -50%);
         font-size: 11px;
         letter-spacing: .05em;
         color: var(--ink-soft);
-        background: var(--bg-soft);
+        background: var(--card);
         border: 1px solid var(--brown-soft);
         border-radius: 999px;
         padding: 2px 8px;
@@ -220,7 +232,8 @@
         align-items: center;
         justify-content: center;
         gap: 3px;
-        width: 118px;
+        width: 124px;
+        max-width: 132px;
         padding: 10px 8px 9px;
         background: var(--card);
         color: var(--ink);
@@ -250,13 +263,13 @@
       .node-e .name { color: var(--accent-e); }
       .node-c .name { color: var(--accent-c); }
       .node .role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
-      .node-s { left: 50%; top: 14%; animation-delay: .04s; }
-      .node-e { left: 14%; top: 81%; animation-delay: .1s; }
-      .node-c { left: 86%; top: 81%; animation-delay: .16s; }
+      .node-s { left: 50%; top: 16%; animation-delay: .04s; }
+      .node-e { left: 19%; top: 80%; animation-delay: .1s; }
+      .node-c { left: 81%; top: 80%; animation-delay: .16s; }
 
       .node-center {
-        left: 50%; top: 54%;
-        width: 92px; height: 92px;
+        left: 50%; top: 52%;
+        width: 104px; height: 104px;
         padding: 8px 4px 7px;
         border-radius: 50%;
         background: var(--center-bg);
@@ -295,6 +308,7 @@
         border-radius: 18px;
         padding: 11px 14px;
         display: flex;
+        min-width: 0;
         --accent: var(--accent-home);
       }
       .detail-inner { animation: swap .35s ease both; width: 100%; }
@@ -446,8 +460,8 @@
       body[data-lang="en"] .d-row .r-teaser { font-size: 11.5px; line-height: 1.45; }
       body[data-lang="en"] .d-row .r-role { font-size: 10.5px; letter-spacing: .03em; }
       body[data-lang="en"] .rel-card .rc-role { letter-spacing: .03em; }
-      body[data-lang="en"] .node { width: 136px; }
-      body[data-lang="en"] .node-center { width: 96px; height: 96px; }
+      body[data-lang="en"] .node { width: 132px; }
+      body[data-lang="en"] .node-center { width: 104px; height: 104px; }
 
       /* ---------- narrow / mobile ---------- */
       @media (max-width: 640px) {
@@ -458,12 +472,12 @@
         .tagline { font-size: 11.5px; }
         .hint { display: none; }
         header { margin-bottom: 8px; }
-        .stage { grid-template-columns: 1fr; gap: 10px; }
-        .graph { height: 290px; }
-        .node { width: 98px; padding: 8px 4px 7px; border-radius: 13px; }
+        .stage { gap: 10px; }
+        .graph { height: 320px; }
+        .node { width: 104px; max-width: 112px; padding: 8px 4px 7px; border-radius: 13px; }
         .node .name { font-size: 14.5px; }
         .node .role { font-size: 10.5px; }
-        .node-center { width: 78px; height: 78px; }
+        .node-center { width: 88px; height: 88px; }
         .node-center .name { font-size: 12.5px; }
         .node-center .role { font-size: 10.5px; }
         .edge-label { font-size: 10px; padding: 1px 6px; }
@@ -479,8 +493,8 @@
         body[data-lang="en"] .edge-label { font-size: 9.5px; padding: 1px 5px; }
         body[data-lang="en"] .d-hook { font-size: 13.5px; }
         body[data-lang="en"] .d-high li { font-size: 11.5px; }
-        body[data-lang="en"] .node { width: 108px; }
-        body[data-lang="en"] .node-center { width: 82px; height: 82px; }
+        body[data-lang="en"] .node { width: 112px; }
+        body[data-lang="en"] .node-center { width: 88px; height: 88px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -507,18 +521,18 @@
         <div class="graph" id="graph" data-active="home" aria-label="Merzades 家族關係圖">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <!-- brother triangle -->
-            <line x1="50" y1="14" x2="14" y2="81" data-rel="silvano erivan" />
-            <line x1="14" y1="81" x2="86" y2="81" data-rel="erivan calico" />
-            <line x1="86" y1="81" x2="50" y2="14" data-rel="calico silvano" />
+            <line x1="50" y1="16" x2="19" y2="80" data-rel="silvano erivan" />
+            <line x1="19" y1="80" x2="81" y2="80" data-rel="erivan calico" />
+            <line x1="81" y1="80" x2="50" y2="16" data-rel="calico silvano" />
             <!-- family spokes -->
-            <line class="spoke" x1="50" y1="54" x2="50" y2="14" data-rel="silvano" />
-            <line class="spoke" x1="50" y1="54" x2="14" y2="81" data-rel="erivan" />
-            <line class="spoke" x1="50" y1="54" x2="86" y2="81" data-rel="calico" />
+            <line class="spoke" x1="50" y1="52" x2="50" y2="16" data-rel="silvano" />
+            <line class="spoke" x1="50" y1="52" x2="19" y2="80" data-rel="erivan" />
+            <line class="spoke" x1="50" y1="52" x2="81" y2="80" data-rel="calico" />
           </svg>
 
-          <span class="edge-label" data-edge="se" style="left:30%; top:45%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
-          <span class="edge-label" data-edge="sc" style="left:70%; top:45%;" data-rel="silvano calico">最堅固的後盾</span>
-          <span class="edge-label" data-edge="ec" style="left:50%; top:72%;" data-rel="erivan calico">日常鬥嘴</span>
+          <span class="edge-label" data-edge="se" style="left:23%; top:42%;" data-rel="silvano erivan">責任分工</span>
+          <span class="edge-label" data-edge="sc" style="left:77%; top:42%;" data-rel="silvano calico">最堅固的後盾</span>
+          <span class="edge-label" data-edge="ec" style="left:50%; top:71%;" data-rel="erivan calico">日常鬥嘴</span>
 
           <button type="button" class="node node-center" data-select="home" aria-pressed="true" aria-label="Merzades 家族總覽">
             <span class="name">Merzades</span>
@@ -557,7 +571,7 @@
           centerAria: "Merzades 家族總覽",
           nodeRole: { silvano: "大哥 · 沙", erivan: "二哥 · 木偶", calico: "小弟 · 羽蛾" },
           nodeAria: { silvano: "Silvano，大哥，沙", erivan: "Erivan，二哥，木偶", calico: "Calico，小弟，羽蛾" },
-          edges: { se: "責任分工 · 相互依賴", sc: "最堅固的後盾", ec: "日常鬥嘴" },
+          edges: { se: "責任分工", sc: "最堅固的後盾", ec: "日常鬥嘴" },
           viewIntro: "看介紹",
           viewHim: "看他",
           highlights: "亮點",
@@ -578,7 +592,7 @@
           centerAria: "Merzades Family Overview",
           nodeRole: { silvano: "Eldest Brother · Sand", erivan: "Middle Brother · Puppet", calico: "Youngest Brother · Moth" },
           nodeAria: { silvano: "Silvano, Eldest Brother, Sand", erivan: "Erivan, Middle Brother, Puppet", calico: "Calico, Youngest Brother, Moth" },
-          edges: { se: "Division of labor · Mutual reliance", sc: "His strongest shield", ec: "Daily bickering" },
+          edges: { se: "Division of labor", sc: "His strongest shield", ec: "Daily bickering" },
           viewIntro: "View",
           viewHim: "View him",
           highlights: "Highlights",
