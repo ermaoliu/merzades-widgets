@@ -1,0 +1,482 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Merzades 檔案庫時鐘 — Archive Clock</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@500;600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f6f1e8;
+    --card:#ffffff;
+    --card-border:#d9c9ae;
+    --ink:#2b2620;
+    --muted:#7a6f61;
+    --muted2:#9a8e7d;
+    --green:#1e3d2f;
+    --green-2:#2a5a44;
+    --line:#ece4d6;
+    --pill-bg:#f3ede1;
+    --pill-active:#1e3d2f;
+    --pill-active-text:#fff;
+    --gold:#9a7a2e;
+    --gold-bg:#fdf6e3;
+    --gold-border:#e8d9a8;
+    --brown:#8b5e3c;
+    --brown-bg:#fdf1e7;
+    --brown-border:#e6cdb6;
+    --purple:#7a6aa8;
+    --purple-bg:#f1eefb;
+    --purple-border:#d8d0ec;
+    --shadow:0 8px 30px rgba(60,45,20,.08), 0 2px 8px rgba(60,45,20,.06);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0f1411;
+      --card:#1a211d;
+      --card-border:#3d4a40;
+      --ink:#ece9e0;
+      --muted:#a8a094;
+      --muted2:#8a8478;
+      --green:#c8ddd0;
+      --green-2:#a8c3b0;
+      --line:#2c3630;
+      --pill-bg:#242e28;
+      --pill-active:#e8e6df;
+      --pill-active-text:#1a211d;
+      --gold:#d4b86a;
+      --gold-bg:#2a2416;
+      --gold-border:#4a3f22;
+      --brown:#d2a07a;
+      --brown-bg:#2b211a;
+      --brown-border:#4d3a2a;
+      --purple:#b8aee0;
+      --purple-bg:#232033;
+      --purple-border:#3e3860;
+      --shadow:0 8px 30px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans TC", system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    padding:12px 12px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+    -webkit-font-smoothing:antialiased;
+  }
+  button{min-height:36px}
+  .card{
+    max-width:900px;
+    margin:0 auto;
+    background:var(--card);
+    border:1px solid var(--card-border);
+    border-radius:24px;
+    box-shadow:var(--shadow);
+    padding:22px 24px 18px;
+    position:relative;
+    overflow:hidden;
+  }
+  /* header */
+  .top{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:16px;
+  }
+  .title-wrap{min-width:0}
+  h1{
+    font-family:"Noto Serif TC", "Songti TC", Georgia, serif;
+    font-weight:900;
+    color:var(--green);
+    font-size:26px;
+    line-height:1.1;
+    letter-spacing:.02em;
+    margin:2px 0 6px;
+  }
+  .subtitle{
+    font-size:14.5px;
+    line-height:1.5;
+    color:var(--muted);
+    margin:0;
+  }
+  /* lang toggle */
+  .lang-toggle{
+    flex-shrink:0;
+    display:inline-flex;
+    background:var(--pill-bg);
+    border:1px solid var(--line);
+    border-radius:999px;
+    padding:3px;
+    gap:2px;
+  }
+  .lang-toggle button{
+    border:0;
+    background:transparent;
+    color:var(--muted);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.02em;
+    padding:6px 13px;
+    border-radius:999px;
+    cursor:pointer;
+    line-height:1;
+    min-width:52px;
+  }
+  .lang-toggle button.active{
+    background:var(--pill-active);
+    color:var(--pill-active-text);
+    box-shadow:0 1px 4px rgba(0,0,0,.15);
+  }
+  /* clock hero */
+  .hero{
+    text-align:center;
+    padding:18px 0 16px;
+    border-bottom:1px solid var(--line);
+    margin-top:6px;
+  }
+  .greeting-row{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    gap:10px;
+    flex-wrap:wrap;
+    margin-bottom:6px;
+  }
+  .live-dot{
+    width:7px;height:7px;border-radius:50%;
+    background:#3a9a6a;
+    box-shadow:0 0 0 4px rgba(58,154,106,.15);
+    display:inline-block;
+    animation:pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  @media (prefers-reduced-motion: reduce){.live-dot{animation:none}}
+  .greeting{
+    font-family:"Noto Serif TC", Georgia, serif;
+    font-size:15px;
+    font-weight:700;
+    color:var(--green-2);
+    letter-spacing:.06em;
+  }
+  .date-line{
+    font-size:13.5px;
+    color:var(--muted);
+    letter-spacing:.04em;
+    font-weight:500;
+  }
+  .clock{
+    font-family:"Noto Serif TC", Georgia, serif;
+    font-weight:900;
+    color:var(--green);
+    font-size:clamp(52px, 11vw, 76px);
+    line-height:1;
+    letter-spacing:.02em;
+    font-variant-numeric:tabular-nums;
+    margin:8px 0 6px;
+  }
+  .clock .sec{font-size:.62em; opacity:.75; font-weight:700}
+  /* brothers */
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:14px;
+    padding-top:16px;
+  }
+  .brother{
+    border-radius:18px;
+    padding:16px 16px 15px;
+    border:1px solid;
+    position:relative;
+  }
+  .brother.silvano{background:var(--gold-bg); border-color:var(--gold-border)}
+  .brother.erivan{background:var(--brown-bg); border-color:var(--brown-border)}
+  .brother.calico{background:var(--purple-bg); border-color:var(--purple-border)}
+
+  .brother-top{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:2px;
+  }
+  .accent-bar{
+    width:28px;height:4px;border-radius:999px;flex-shrink:0;
+  }
+  .silvano .accent-bar{background:var(--gold)}
+  .erivan .accent-bar{background:var(--brown)}
+  .calico .accent-bar{background:var(--purple)}
+
+  .name{
+    font-family:"Noto Serif TC", Georgia, serif;
+    font-weight:900;
+    font-size:19px;
+    line-height:1.1;
+    color:var(--green);
+    letter-spacing:.01em;
+  }
+  .role{
+    font-size:12px;
+    font-weight:700;
+    letter-spacing:.08em;
+    color:var(--muted);
+    margin:3px 0 10px;
+  }
+  .silvano .role{color:var(--gold)}
+  .erivan .role{color:var(--brown)}
+  .calico .role{color:var(--purple)}
+
+  .status{
+    font-size:14px;
+    line-height:1.65;
+    color:var(--ink);
+    margin:0;
+    min-height:46px;
+  }
+  .footer{
+    text-align:center;
+    font-size:12px;
+    line-height:1.5;
+    color:var(--muted2);
+    padding-top:14px;
+    letter-spacing:.02em;
+  }
+
+  @media (max-width:640px){
+    body{padding:8px 8px max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px))}
+    .card{padding:18px 16px 14px; border-radius:22px}
+    h1{font-size:23px}
+    .subtitle{font-size:13.5px}
+    .grid{grid-template-columns:1fr; gap:10px}
+    .status{min-height:0}
+    .brother{padding:14px 15px}
+    .clock{font-size:58px}
+    .hero{padding:14px 0 14px}
+    .lang-toggle button{padding:6px 10px; min-width:46px; font-size:12.5px}
+  }
+  @media (min-width:641px) and (max-width:760px){
+    .grid{gap:10px}
+    .brother{padding:14px 13px}
+    .status{font-size:13.5px}
+  }
+</style>
+</head>
+<body>
+<main class="card" aria-label="Archive Clock">
+  <div class="top">
+    <div class="title-wrap">
+      <h1 id="title">檔案庫時鐘</h1>
+      <p class="subtitle" id="subtitle">現在，三兄弟大概在做什麼？</p>
+    </div>
+    <div class="lang-toggle" role="group" aria-label="Language">
+      <button id="btn-zh" type="button">中文</button>
+      <button id="btn-en" type="button">EN</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-live="off">
+    <div class="greeting-row">
+      <span class="live-dot" aria-hidden="true"></span>
+      <span class="greeting" id="greeting">晚安</span>
+      <span style="color:var(--line)">·</span>
+      <span class="date-line" id="dateLine">—</span>
+    </div>
+    <div class="clock" id="clock">00:00<span class="sec">:00</span></div>
+  </section>
+
+  <section class="grid" id="grid">
+    <article class="brother silvano">
+      <div class="brother-top"><span class="accent-bar"></span><span class="name">Silvano</span></div>
+      <div class="role" data-role="silvano">大哥 · 沙</div>
+      <p class="status" id="status-silvano">—</p>
+    </article>
+    <article class="brother erivan">
+      <div class="brother-top"><span class="accent-bar"></span><span class="name">Erivan</span></div>
+      <div class="role" data-role="erivan">二哥 · 木偶</div>
+      <p class="status" id="status-erivan">—</p>
+    </article>
+    <article class="brother calico">
+      <div class="brother-top"><span class="accent-bar"></span><span class="name">Calico</span></div>
+      <div class="role" data-role="calico">小弟 · 羽蛾</div>
+      <p class="status" id="status-calico">—</p>
+    </article>
+  </section>
+
+  <p class="footer" id="footer">狀態為檔案庫的小劇場，非即時監控。</p>
+</main>
+
+<script>
+(function(){
+  var I18N = {
+    zh: {
+      title: "檔案庫時鐘",
+      subtitle: "現在，三兄弟大概在做什麼？",
+      footer: "狀態為檔案庫的小劇場，非即時監控。",
+      roles: { silvano: "大哥 · 沙", erivan: "二哥 · 木偶", calico: "小弟 · 羽蛾" },
+      weekdays: ["星期日","星期一","星期二","星期三","星期四","星期五","星期六"],
+      greetings: [
+        {from:5,to:11,text:"早安"},
+        {from:11,to:14,text:"午安"},
+        {from:14,to:18,text:"下午好"},
+        {from:18,to:23,text:"晚安"},
+        {from:23,to:29,text:"夜深了"} // 23-24 and 0-5 handled via +24
+      ]
+    },
+    en: {
+      title: "Archive Clock",
+      subtitle: "What are the brothers probably up to right now?",
+      footer: "Statuses are archive theatre, not live surveillance.",
+      roles: { silvano: "Eldest Brother · Sand", erivan: "Second Brother · Puppet", calico: "Youngest Brother · Feather Moth" },
+      weekdays: ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"],
+      months: ["January","February","March","April","May","June","July","August","September","October","November","December"],
+      greetings: [
+        {from:5,to:11,text:"Good morning"},
+        {from:11,to:14,text:"Good afternoon"},
+        {from:14,to:18,text:"Good afternoon"},
+        {from:18,to:23,text:"Good evening"},
+        {from:23,to:29,text:"It's late"}
+      ]
+    }
+  };
+
+  var SCHEDULE = {
+    silvano: [
+      {from:0,to:6, zh:"在沙堆裡休息，裂痕也跟著安靜下來。", en:"Resting in the sand, his crack quiet at last."},
+      {from:6,to:9, zh:"晨間巡視，順便泡一杯咖啡。", en:"Morning rounds, coffee in hand."},
+      {from:9,to:12, zh:"處理家族事務，沉穩得像一堵牆。", en:"Handling family business, steady as a wall."},
+      {from:12,to:14, zh:"午餐時間，確認弟弟們都有好好吃飯。", en:"Lunch — making sure his brothers actually eat."},
+      {from:14,to:18, zh:"工作模式，偶爾冒出一句惡趣味玩笑。", en:"Work mode, with the occasional wicked joke."},
+      {from:18,to:22, zh:"家人時間，客廳的定海神針。", en:"Family time, the anchor of the living room."},
+      {from:22,to:24, zh:"沙發上放鬆，聽著屋子的聲音。", en:"Unwinding on the sofa, listening to the house."}
+    ],
+    erivan: [
+      {from:0,to:7, zh:"睡眠充電中，請勿打擾。", en:"Sleeping and recharging. Do not disturb."},
+      {from:7,to:9, zh:"蜂蜜早餐，慢慢醒來。", en:"A honey breakfast, waking up slowly."},
+      {from:9,to:12, zh:"安靜處理文件，世界先不要吵。", en:"Quietly working through documents; the world can wait."},
+      {from:12,to:13, zh:"罐頭午餐，簡單就好。", en:"A canned lunch. Simple is fine."},
+      {from:13,to:17, zh:"午後的平靜時光，偶爾吐槽一句。", en:"A calm afternoon, with the occasional dry remark."},
+      {from:17,to:20, zh:"散步時間，左眼的小花輕輕晃著。", en:"Out for a walk, the flower in his left eye swaying gently."},
+      {from:20,to:23, zh:"夜讀時間，守護自己的平靜。", en:"Evening reading, guarding his calm."},
+      {from:23,to:24, zh:"準備休息，明天再說。", en:"Winding down. Tomorrow can wait."}
+    ],
+    calico: [
+      {from:0,to:3, zh:"夜貓模式，羽球和宵夜都不缺席。", en:"Night-owl mode: badminton and midnight snacks."},
+      {from:3,to:11, zh:"睡得正香，誰吵誰倒楣。", en:"Fast asleep. Wake him at your own risk."},
+      {from:11,to:13, zh:"起床第一件事：甜品。", en:"First order of business: dessert."},
+      {from:13,to:17, zh:"羽球練習，嘴砲與球技齊飛。", en:"Badminton practice — banter and smashes in equal measure."},
+      {from:17,to:19, zh:"晚餐時間，餐桌上最吵的那個。", en:"Dinner, and the loudest one at the table."},
+      {from:19,to:23, zh:"找哥哥們鬥嘴，日常任務。", en:"Picking playful fights with his brothers. Daily quest."},
+      {from:23,to:24, zh:"宵夜時間，甜的優先。", en:"Midnight snack time. Sweets first."}
+    ]
+  };
+
+  function getLang(){
+    try{
+      var q = new URLSearchParams(location.search).get('lang');
+      if(q==='en'||q==='zh') return q;
+    }catch(e){}
+    try{
+      var s = localStorage.getItem('merzades-clock-lang');
+      if(s==='en'||s==='zh') return s;
+    }catch(e){}
+    return 'zh';
+  }
+  var lang = getLang();
+  var lastHour = -1;
+
+  var els = {
+    title: document.getElementById('title'),
+    subtitle: document.getElementById('subtitle'),
+    footer: document.getElementById('footer'),
+    greeting: document.getElementById('greeting'),
+    dateLine: document.getElementById('dateLine'),
+    clock: document.getElementById('clock'),
+    btnZh: document.getElementById('btn-zh'),
+    btnEn: document.getElementById('btn-en')
+  };
+
+  function pad(n){ return String(n).padStart(2,'0'); }
+
+  function pick(schedule, hour, l){
+    for(var i=0;i<schedule.length;i++){
+      var s=schedule[i];
+      if(hour>=s.from && hour<s.to) return s[l];
+    }
+    return schedule[schedule.length-1][l];
+  }
+  function greetingFor(hour, l){
+    var h = hour;
+    // normalize night: 0-4 -> 24-28 for the 23-29 bucket
+    var hh = h < 5 ? h+24 : h;
+    var list = I18N[l].greetings;
+    for(var i=0;i<list.length;i++){
+      if(hh>=list[i].from && hh<list[i].to) return list[i].text;
+    }
+    // fallback for zh/en using raw hour
+    if(h>=5 && h<11) return list[0].text;
+    if(h>=11 && h<18) return list[1].text;
+    if(h>=18 && h<23) return list[3].text;
+    return list[4].text;
+  }
+
+  function applyStatic(){
+    var t = I18N[lang];
+    document.documentElement.lang = lang==='zh' ? 'zh-Hant' : 'en';
+    els.title.textContent = t.title;
+    els.subtitle.textContent = t.subtitle;
+    els.footer.textContent = t.footer;
+    document.querySelectorAll('[data-role]').forEach(function(el){
+      var k = el.getAttribute('data-role');
+      el.textContent = t.roles[k];
+    });
+    els.btnZh.classList.toggle('active', lang==='zh');
+    els.btnEn.classList.toggle('active', lang==='en');
+    els.btnZh.setAttribute('aria-pressed', lang==='zh');
+    els.btnEn.setAttribute('aria-pressed', lang==='en');
+  }
+
+  function tick(force){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    els.clock.innerHTML = pad(h)+':'+pad(m)+'<span class="sec">:'+pad(s)+'</span>';
+
+    if(force || h!==lastHour){
+      lastHour = h;
+      var t = I18N[lang];
+      // date
+      if(lang==='zh'){
+        els.dateLine.textContent = now.getFullYear()+'年'+(now.getMonth()+1)+'月'+now.getDate()+'日 '+t.weekdays[now.getDay()];
+      }else{
+        els.dateLine.textContent = t.weekdays[now.getDay()]+', '+t.months[now.getMonth()]+' '+now.getDate()+', '+now.getFullYear();
+      }
+      els.greeting.textContent = greetingFor(h, lang);
+      document.getElementById('status-silvano').textContent = pick(SCHEDULE.silvano, h, lang);
+      document.getElementById('status-erivan').textContent = pick(SCHEDULE.erivan, h, lang);
+      document.getElementById('status-calico').textContent = pick(SCHEDULE.calico, h, lang);
+    } else {
+      // still keep date fresh at midnight crossover (hour change covers it)
+    }
+  }
+
+  function setLang(next){
+    if(next===lang){ tick(true); return; }
+    lang = next;
+    try{ localStorage.setItem('merzades-clock-lang', lang); }catch(e){}
+    applyStatic();
+    lastHour = -1;
+    tick(true);
+  }
+
+  els.btnZh.addEventListener('click', function(){ setLang('zh'); });
+  els.btnEn.addEventListener('click', function(){ setLang('en'); });
+
+  applyStatic();
+  tick(true);
+  setInterval(function(){ tick(false); }, 1000);
+})();
+</script>
+</body>
+</html>
