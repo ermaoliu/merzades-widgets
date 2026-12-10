@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Merzades 隨機抽一篇文章</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@600;700;900&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --page-bg: #ffffff;
+        --card-bg: #ffffff;
+        --card-border: #c9a876;
+        --ink: #1e4636;
+        --ink-soft: #3d5c4e;
+        --muted: #6b7f74;
+        --line: #e3d9c6;
+        --chip-bg: #faf7f1;
+        --chip-border: #ddd0b8;
+        --btn-bg: #1e4636;
+        --btn-ink: #fdfaf3;
+        --btn-hover: #26543f;
+        --ghost-border: #1e4636;
+        --accent-1: #a97e2f;
+        --accent-2: #5d7a5f;
+        --accent-3: #8a5a2b;
+        --accent-4: #7a6ba5;
+        --shadow: 0 10px 30px rgba(90, 70, 40, 0.08);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page-bg: #101613;
+          --card-bg: #1a2620;
+          --card-border: #6d5b3a;
+          --ink: #f0e7d3;
+          --ink-soft: #cdbfa4;
+          --muted: #9db0a4;
+          --line: #33443a;
+          --chip-bg: #223029;
+          --chip-border: #3d5546;
+          --btn-bg: #f0e7d3;
+          --btn-ink: #1a2620;
+          --btn-hover: #fff6e0;
+          --ghost-border: #f0e7d3;
+          --accent-1: #d9b264;
+          --accent-2: #9dbb9d;
+          --accent-3: #c99a63;
+          --accent-4: #b3a6d9;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--page-bg);
+        font-family: "Noto Sans TC", system-ui, -apple-system, "PingFang TC", "Microsoft JhengHei", sans-serif;
+        color: var(--ink);
+        padding: 10px;
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px), 10px);
+      }
+      .card {
+        background: var(--card-bg);
+        border: 1.5px solid var(--card-border);
+        border-radius: 24px;
+        box-shadow: var(--shadow);
+        padding: 22px 26px 24px;
+        max-width: 880px;
+        margin: 0 auto;
+        position: relative;
+      }
+      .head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      h1 {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(24px, 4.6vw, 34px);
+        line-height: 1.2;
+        margin: 0;
+        color: var(--ink);
+        letter-spacing: 0.01em;
+      }
+      .subtitle {
+        margin: 8px 0 0;
+        font-size: clamp(13.5px, 2.4vw, 15.5px);
+        color: var(--ink-soft);
+        line-height: 1.55;
+      }
+      .lang-toggle {
+        flex: 0 0 auto;
+        border: 1.5px solid var(--ghost-border);
+        background: transparent;
+        color: var(--ink);
+        border-radius: 999px;
+        padding: 6px 16px;
+        min-height: 38px;
+        min-width: 64px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        cursor: pointer;
+      }
+      .lang-toggle:hover { opacity: 0.8; }
+      .lang-toggle:focus-visible, .draw-btn:focus-visible, .read-link:focus-visible {
+        outline: 3px solid var(--accent-1);
+        outline-offset: 2px;
+      }
+
+      .stage {
+        margin-top: 18px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        padding: 20px 18px;
+        min-height: 218px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        background:
+          radial-gradient(circle, var(--line) 1px, transparent 1.2px) 0 0 / 26px 26px;
+      }
+
+      /* Empty state */
+      .empty-titles {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 14px;
+        max-width: 560px;
+      }
+      .title-chip {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-weight: 700;
+        font-size: clamp(15.5px, 3vw, 19px);
+        border: 1.5px solid var(--chip-border);
+        background: var(--chip-bg);
+        border-radius: 14px;
+        padding: 10px 18px 9px;
+        line-height: 1.3;
+      }
+      .title-chip small {
+        display: block;
+        font-family: "Noto Sans TC", system-ui, sans-serif;
+        font-weight: 500;
+        font-size: 12px;
+        color: var(--muted);
+        margin-top: 3px;
+        letter-spacing: 0.05em;
+      }
+      .title-chip[data-accent="1"] { color: var(--accent-1); }
+      .title-chip[data-accent="2"] { color: var(--accent-2); }
+      .title-chip[data-accent="3"] { color: var(--accent-3); }
+      .title-chip[data-accent="4"] { color: var(--accent-4); }
+      .empty-hint {
+        margin: 0;
+        font-size: 14px;
+        color: var(--muted);
+        line-height: 1.6;
+        max-width: 440px;
+      }
+
+      /* Shuffling */
+      .shuffle-title {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(28px, 6.4vw, 44px);
+        line-height: 1.25;
+        min-height: 1.3em;
+        max-width: 560px;
+      }
+      .shuffle-sub {
+        margin-top: 8px;
+        font-size: 14px;
+        color: var(--muted);
+        letter-spacing: 0.12em;
+      }
+
+      /* Result */
+      .result { width: 100%; max-width: 620px; text-align: center; }
+      .result-card {
+        border: 2px solid var(--line);
+        border-radius: 18px;
+        padding: 18px 20px 16px;
+        background: var(--card-bg);
+      }
+      .result-category {
+        display: inline-block;
+        font-size: 13px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        border: 1.5px solid currentColor;
+        border-radius: 999px;
+        padding: 3px 12px;
+      }
+      .result-title {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(26px, 5.6vw, 38px);
+        line-height: 1.25;
+        margin: 12px 0 0;
+      }
+      .result-desc {
+        margin: 12px auto 0;
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--ink-soft);
+        max-width: 500px;
+      }
+      .tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        justify-content: center;
+        margin-top: 13px;
+      }
+      .tag {
+        font-size: 12.5px;
+        font-weight: 500;
+        border: 1px solid var(--chip-border);
+        background: var(--chip-bg);
+        color: var(--ink-soft);
+        border-radius: 999px;
+        padding: 4px 11px;
+        line-height: 1.4;
+      }
+      .read-link {
+        display: inline-block;
+        margin-top: 16px;
+        border: 1.5px solid var(--ghost-border);
+        color: var(--ink);
+        background: transparent;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 14.5px;
+        border-radius: 999px;
+        padding: 9px 20px;
+        min-height: 40px;
+      }
+      .read-link:hover { opacity: 0.8; }
+
+      .actions {
+        margin-top: 18px;
+        display: flex;
+        justify-content: center;
+      }
+      .draw-btn {
+        background: var(--btn-bg);
+        color: var(--btn-ink);
+        border: none;
+        border-radius: 999px;
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-weight: 900;
+        font-size: clamp(17px, 3.4vw, 20px);
+        letter-spacing: 0.05em;
+        padding: 13px 42px;
+        min-height: 52px;
+        cursor: pointer;
+        box-shadow: 0 6px 18px rgba(30, 70, 54, 0.22);
+      }
+      .draw-btn:hover { background: var(--btn-hover); }
+      .draw-btn:disabled { opacity: 0.55; cursor: wait; }
+
+      .hidden { display: none !important; }
+
+      @media (max-width: 480px) {
+        body { padding: 6px; }
+        .card { padding: 18px 16px 20px; border-radius: 22px; }
+        .stage { padding: 16px 12px; min-height: 240px; }
+        .result-card { padding: 16px 14px 14px; }
+        .draw-btn { width: 100%; max-width: 320px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; animation: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="head">
+        <div>
+          <h1 id="title">今天讀哪篇？</h1>
+          <p class="subtitle" id="subtitle">按一下，隨機抽一篇 Merzades 的故事。</p>
+        </div>
+        <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch to English">EN</button>
+      </div>
+
+      <section class="stage" aria-live="polite" aria-atomic="true">
+        <!-- Empty state -->
+        <div id="emptyState">
+          <div class="empty-titles" id="emptyTitles"></div>
+          <p class="empty-hint" id="emptyHint">四篇故事，各有各的世界。不知道先看哪篇，就交給命運決定。</p>
+        </div>
+
+        <!-- Shuffle state -->
+        <div id="shuffleState" class="hidden">
+          <div class="shuffle-title" id="shuffleTitle"></div>
+          <div class="shuffle-sub" id="shuffleSub">抽選中…</div>
+        </div>
+
+        <!-- Result state -->
+        <div id="resultState" class="result hidden">
+          <div class="result-card" id="resultCard">
+            <span class="result-category" id="resultCategory"></span>
+            <h2 class="result-title" id="resultTitle"></h2>
+            <p class="result-desc" id="resultDesc"></p>
+            <div class="tags" id="resultTags"></div>
+            <a class="read-link" id="readLink" href="#" target="_blank" rel="noopener noreferrer">開始閱讀</a>
+          </div>
+        </div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="draw-btn" id="drawBtn">抽一篇文章</button>
+      </div>
+    </main>
+
+    <script>
+      (function () {
+        var STORIES = [
+          {
+            id: "about-that-boy",
+            accentVar: "--accent-1",
+            title: { zh: "關於那個少年", en: "About That Boy" },
+            category: { zh: "精選故事", en: "Featured Story" },
+            desc: {
+              zh: "以 Trystan 的視角，記錄他與 Calico 生前相處的片段；有些記憶，帶著敘事者自己的顏色。",
+              en: "Through Trystan\u2019s eyes: fragments of his time with Calico in life, colored by the narrator\u2019s own memory."
+            },
+            tags: {
+              zh: ["Trystan 視角", "生前故事", "短篇系列"],
+              en: ["Trystan\u2019s POV", "In life", "Short story series"]
+            },
+            link: "https://app.notion.com/p/41ddaf4554db81138043c7012f61ecb7"
+          },
+          {
+            id: "short-story-collection",
+            accentVar: "--accent-2",
+            title: { zh: "短篇合集", en: "Short Story Collection" },
+            category: { zh: "精選故事", en: "Featured Story" },
+            desc: {
+              zh: "依發佈時間排列的短篇集，散落在檔案夾裡的故事與片段。",
+              en: "Short stories in publication order \u2014 fragments scattered through the archive."
+            },
+            tags: {
+              zh: ["短篇", "片段"],
+              en: ["Short stories", "Fragments"]
+            },
+            link: "https://app.notion.com/p/41adaf4554db81c1b740c4ca360edd2b"
+          },
+          {
+            id: "first-days-in-hell",
+            accentVar: "--accent-3",
+            title: { zh: "初入地獄", en: "First Days in Hell" },
+            category: { zh: "地獄筆記", en: "Hell Notes" },
+            desc: {
+              zh: "三兄弟，對上地獄三種截然不同的初見。他們並非同時抵達，各自面對的時代與生活也不同。",
+              en: "Three brothers, three very different first encounters with Hell. They did not arrive at the same time, nor to the same era."
+            },
+            tags: {
+              zh: ["三兄弟", "地獄", "初見"],
+              en: ["Three brothers", "Hell", "First encounters"]
+            },
+            link: "https://app.notion.com/p/41fdaf4554db81ed9656c831dbcc8d2a"
+          },
+          {
+            id: "sugardust-if",
+            accentVar: "--accent-4",
+            title: { zh: "SugarDust IF", en: "SugarDust IF" },
+            category: { zh: "IF 世界線", en: "IF Timeline" },
+            desc: {
+              zh: "Silvano × Clarisse 的非正史 IF 世界線，成熟、健全的戀愛關係，激情連載中。",
+              en: "A non-canon IF timeline: Silvano × Clarisse, a mature and wholesome romance, still unfolding."
+            },
+            tags: {
+              zh: ["非正史", "戀愛", "連載中"],
+              en: ["Non-canon", "Romance", "Ongoing"]
+            },
+            link: "https://app.notion.com/p/41ddaf4554db81edbddec2e06bf4773a"
+          }
+        ];
+
+        var STRINGS = {
+          zh: {
+            title: "今天讀哪篇？",
+            subtitle: "按一下，隨機抽一篇 Merzades 的故事。",
+            emptyHint: "四篇故事，各有各的世界。不知道先看哪篇，就交給命運決定。",
+            draw: "抽一篇文章",
+            drawAgain: "再抽一篇",
+            shuffling: "抽選中…",
+            read: "開始閱讀",
+            toggleLabel: "EN",
+            toggleAria: "Switch to English"
+          },
+          en: {
+            title: "What will you read today?",
+            subtitle: "Tap to draw a random Merzades story.",
+            emptyHint: "Four stories, four different worlds. Not sure where to start? Let fate decide.",
+            draw: "Draw a story",
+            drawAgain: "Draw again",
+            shuffling: "Drawing…",
+            read: "Start reading",
+            toggleLabel: "中文",
+            toggleAria: "切換為中文"
+          }
+        };
+
+        var lang = "zh";
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = params.get("lang");
+          if (q === "en" || q === "zh") {
+            lang = q;
+          } else {
+            var saved = window.localStorage.getItem("merzades-picker-lang");
+            if (saved === "en" || saved === "zh") lang = saved;
+          }
+        } catch (e) { /* storage unavailable; keep default */ }
+
+        var titleEl = document.getElementById("title");
+        var subtitleEl = document.getElementById("subtitle");
+        var emptyHintEl = document.getElementById("emptyHint");
+        var emptyTitlesEl = document.getElementById("emptyTitles");
+        var langToggle = document.getElementById("langToggle");
+        var drawBtn = document.getElementById("drawBtn");
+        var emptyState = document.getElementById("emptyState");
+        var shuffleState = document.getElementById("shuffleState");
+        var shuffleTitle = document.getElementById("shuffleTitle");
+        var shuffleSub = document.getElementById("shuffleSub");
+        var resultState = document.getElementById("resultState");
+        var resultCard = document.getElementById("resultCard");
+        var resultCategory = document.getElementById("resultCategory");
+        var resultTitle = document.getElementById("resultTitle");
+        var resultDesc = document.getElementById("resultDesc");
+        var resultTags = document.getElementById("resultTags");
+        var readLink = document.getElementById("readLink");
+
+        var lastIndex = -1;
+        var currentIndex = -1;
+        var hasDrawn = false;
+        var drawing = false;
+
+        function accentOf(s) {
+          return getComputedStyle(document.documentElement).getPropertyValue(s.accentVar).trim();
+        }
+
+        function renderEmptyChips() {
+          emptyTitlesEl.innerHTML = "";
+          STORIES.forEach(function (s, i) {
+            var chip = document.createElement("span");
+            chip.className = "title-chip";
+            chip.setAttribute("data-accent", String(i + 1));
+            chip.textContent = s.title[lang];
+            var small = document.createElement("small");
+            small.textContent = s.category[lang];
+            chip.appendChild(small);
+            emptyTitlesEl.appendChild(chip);
+          });
+        }
+
+        function applyLang() {
+          var s = STRINGS[lang];
+          document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+          titleEl.textContent = s.title;
+          subtitleEl.textContent = s.subtitle;
+          emptyHintEl.textContent = s.emptyHint;
+          langToggle.textContent = s.toggleLabel;
+          langToggle.setAttribute("aria-label", s.toggleAria);
+          drawBtn.textContent = hasDrawn ? s.drawAgain : s.draw;
+          shuffleSub.textContent = s.shuffling;
+          readLink.textContent = s.read;
+          renderEmptyChips();
+          if (currentIndex >= 0 && !drawing) renderResult(STORIES[currentIndex]);
+        }
+
+        function renderResult(s) {
+          var accent = accentOf(s);
+          resultCard.style.borderColor = accent;
+          resultCategory.textContent = s.category[lang];
+          resultCategory.style.color = accent;
+          resultTitle.textContent = s.title[lang];
+          resultTitle.style.color = accent;
+          resultDesc.textContent = s.desc[lang];
+          readLink.href = s.link;
+          readLink.textContent = STRINGS[lang].read;
+          resultTags.innerHTML = "";
+          s.tags[lang].forEach(function (t) {
+            var span = document.createElement("span");
+            span.className = "tag";
+            span.textContent = t;
+            resultTags.appendChild(span);
+          });
+        }
+
+        function pickIndex() {
+          if (STORIES.length < 2) return 0;
+          var idx;
+          do {
+            idx = Math.floor(Math.random() * STORIES.length);
+          } while (idx === lastIndex);
+          return idx;
+        }
+
+        function draw() {
+          if (drawing) return;
+          drawing = true;
+          drawBtn.disabled = true;
+          var target = pickIndex();
+          var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+          emptyState.classList.add("hidden");
+          resultState.classList.add("hidden");
+
+          if (reduced) {
+            finish(target);
+            return;
+          }
+
+          shuffleState.classList.remove("hidden");
+          shuffleSub.textContent = STRINGS[lang].shuffling;
+          var ticks = 0;
+          var totalTicks = 9; /* 9 x 80ms ≈ 720ms */
+          var cursor = Math.floor(Math.random() * STORIES.length);
+
+          function showCursor() {
+            var s = STORIES[cursor];
+            shuffleTitle.textContent = s.title[lang];
+            shuffleTitle.style.color = accentOf(s);
+          }
+          showCursor();
+
+          var timer = setInterval(function () {
+            ticks++;
+            cursor = (cursor + 1) % STORIES.length;
+            showCursor();
+            if (ticks >= totalTicks) {
+              clearInterval(timer);
+              shuffleState.classList.add("hidden");
+              finish(target);
+            }
+          }, 80);
+        }
+
+        function finish(target) {
+          currentIndex = target;
+          lastIndex = target;
+          hasDrawn = true;
+          renderResult(STORIES[target]);
+          resultState.classList.remove("hidden");
+          drawBtn.textContent = STRINGS[lang].drawAgain;
+          drawBtn.disabled = false;
+          drawing = false;
+          drawBtn.focus();
+        }
+
+        drawBtn.addEventListener("click", draw);
+        langToggle.addEventListener("click", function () {
+          lang = lang === "zh" ? "en" : "zh";
+          try { window.localStorage.setItem("merzades-picker-lang", lang); } catch (e) {}
+          applyLang();
+        });
+
+        applyLang();
+      })();
+    </script>
+  </body>
+</html>
