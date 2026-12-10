@@ -65,6 +65,7 @@
       /* the whole widget sits in one large rounded card on the white page,
          so its rounded corners stay visible inside Notion's square embed block */
       .wrap {
+        position: relative;
         max-width: 980px;
         margin: 0 auto;
         padding: 12px 14px 14px;
@@ -73,6 +74,28 @@
         border-radius: 24px;
         box-shadow: var(--shadow-outer);
       }
+      .lang-toggle {
+        position: absolute;
+        top: 12px;
+        right: 14px;
+        z-index: 20;
+        min-width: 52px;
+        min-height: 30px;
+        padding: 4px 12px;
+        font: inherit;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: .06em;
+        color: var(--ink);
+        background: var(--card);
+        border: 1.5px solid var(--brown);
+        border-radius: 999px;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        line-height: 1;
+      }
+      .lang-toggle:hover { border-color: var(--accent-home); color: var(--accent-home); }
+      .lang-toggle:focus-visible { outline: 3px solid var(--accent-home); outline-offset: 2px; }
 
       /* ---------- header ---------- */
       header {
@@ -82,6 +105,8 @@
         gap: 12px;
         flex-wrap: wrap;
         margin-bottom: 10px;
+        padding-right: 64px;
+        min-height: 34px;
       }
       h1 {
         margin: 0;
@@ -404,6 +429,26 @@
         text-align: center;
       }
 
+      /* ---------- English mode: slightly tighter type so longer copy fits ---------- */
+      body[data-lang="en"] h1 { font-size: 18px; letter-spacing: .02em; }
+      body[data-lang="en"] .tagline { letter-spacing: .02em; }
+      body[data-lang="en"] .hint { font-size: 11px; letter-spacing: 0; white-space: normal; text-align: center; }
+      body[data-lang="en"] .node .role { font-size: 10.5px; letter-spacing: .02em; line-height: 1.3; }
+      body[data-lang="en"] .node-center .role { font-size: 10.5px; }
+      body[data-lang="en"] .edge-label { font-size: 10.5px; letter-spacing: .02em; padding: 2px 7px; }
+      body[data-lang="en"] .d-title { font-size: 17px; }
+      body[data-lang="en"] .d-badge { font-size: 10.5px; letter-spacing: .04em; }
+      body[data-lang="en"] .d-text { font-size: 12.5px; line-height: 1.55; }
+      body[data-lang="en"] .d-hook { font-size: 14px; line-height: 1.4; }
+      body[data-lang="en"] .tag { font-size: 11px; }
+      body[data-lang="en"] .d-high li { font-size: 12px; line-height: 1.45; }
+      body[data-lang="en"] .rel-card .rc-text { font-size: 12px; }
+      body[data-lang="en"] .d-row .r-teaser { font-size: 11.5px; line-height: 1.45; }
+      body[data-lang="en"] .d-row .r-role { font-size: 10.5px; letter-spacing: .03em; }
+      body[data-lang="en"] .rel-card .rc-role { letter-spacing: .03em; }
+      body[data-lang="en"] .node { width: 136px; }
+      body[data-lang="en"] .node-center { width: 96px; height: 96px; }
+
       /* ---------- narrow / mobile ---------- */
       @media (max-width: 640px) {
         body { padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
@@ -425,6 +470,17 @@
         .detail { padding: 11px 12px; }
         .d-text { font-size: 12.5px; }
         .d-hook { font-size: 14.5px; }
+        .lang-toggle { top: 10px; right: 10px; min-width: 48px; min-height: 28px; font-size: 12px; padding: 3px 10px; }
+        header { padding-right: 58px; }
+        body[data-lang="en"] h1 { font-size: 15.5px; }
+        body[data-lang="en"] .node .role { font-size: 9.5px; }
+        body[data-lang="en"] .node-center .name { font-size: 11.5px; }
+        body[data-lang="en"] .node-center .role { font-size: 9.5px; }
+        body[data-lang="en"] .edge-label { font-size: 9.5px; padding: 1px 5px; }
+        body[data-lang="en"] .d-hook { font-size: 13.5px; }
+        body[data-lang="en"] .d-high li { font-size: 11.5px; }
+        body[data-lang="en"] .node { width: 108px; }
+        body[data-lang="en"] .node-center { width: 82px; height: 82px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -438,12 +494,13 @@
   </head>
   <body>
     <main class="wrap">
+      <button type="button" class="lang-toggle" id="langToggle" aria-label="Switch to English">EN</button>
       <header>
         <div>
-          <h1><span class="en">Merzades</span> 家族關係圖</h1>
-          <p class="tagline">三兄弟，三段人生，一個家。</p>
+          <h1 id="mainTitle"><span class="en">Merzades</span> 家族關係圖</h1>
+          <p class="tagline" id="tagline">三兄弟，三段人生，一個家。</p>
         </div>
-        <p class="hint">點一位兄弟，看看他和另外兩人的關係</p>
+        <p class="hint" id="hint">點一位兄弟，看看他和另外兩人的關係</p>
       </header>
 
       <section class="stage">
@@ -459,9 +516,9 @@
             <line class="spoke" x1="50" y1="54" x2="86" y2="81" data-rel="calico" />
           </svg>
 
-          <span class="edge-label" style="left:30%; top:45%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
-          <span class="edge-label" style="left:70%; top:45%;" data-rel="silvano calico">最堅固的後盾</span>
-          <span class="edge-label" style="left:50%; top:72%;" data-rel="erivan calico">日常鬥嘴</span>
+          <span class="edge-label" data-edge="se" style="left:30%; top:45%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
+          <span class="edge-label" data-edge="sc" style="left:70%; top:45%;" data-rel="silvano calico">最堅固的後盾</span>
+          <span class="edge-label" data-edge="ec" style="left:50%; top:72%;" data-rel="erivan calico">日常鬥嘴</span>
 
           <button type="button" class="node node-center" data-select="home" aria-pressed="true" aria-label="Merzades 家族總覽">
             <span class="name">Merzades</span>
@@ -486,76 +543,203 @@
     </main>
 
     <script>
+      var UI = {
+        zh: {
+          docTitle: "Merzades 互動關係圖",
+          htmlLang: "zh-Hant",
+          titleHtml: '<span class="en">Merzades</span> 家族關係圖',
+          tagline: "三兄弟，三段人生，一個家。",
+          hint: "點一位兄弟，看看他和另外兩人的關係",
+          graphAria: "Merzades 家族關係圖",
+          toggleLabel: "Switch to English",
+          toggleText: "EN",
+          centerRole: "家族總覽",
+          centerAria: "Merzades 家族總覽",
+          nodeRole: { silvano: "大哥 · 沙", erivan: "二哥 · 木偶", calico: "小弟 · 羽蛾" },
+          nodeAria: { silvano: "Silvano，大哥，沙", erivan: "Erivan，二哥，木偶", calico: "Calico，小弟，羽蛾" },
+          edges: { se: "責任分工 · 相互依賴", sc: "最堅固的後盾", ec: "日常鬥嘴" },
+          viewIntro: "看介紹",
+          viewHim: "看他",
+          highlights: "亮點",
+          bonds: "兄弟關係",
+          pick: "點一位兄弟，看看他和另外兩人的關係。",
+          more: "完整檔案在下方，劇透內容收在角色頁裡。"
+        },
+        en: {
+          docTitle: "Merzades Family Relationship Chart",
+          htmlLang: "en",
+          titleHtml: '<span class="en">Merzades</span> Family Relationship Chart',
+          tagline: "Three brothers. Three lives. One family.",
+          hint: "Tap a brother to see how he connects to the other two",
+          graphAria: "Merzades Family Relationship Chart",
+          toggleLabel: "切換為中文",
+          toggleText: "中文",
+          centerRole: "Family Overview",
+          centerAria: "Merzades Family Overview",
+          nodeRole: { silvano: "Eldest Brother · Sand", erivan: "Middle Brother · Puppet", calico: "Youngest Brother · Moth" },
+          nodeAria: { silvano: "Silvano, Eldest Brother, Sand", erivan: "Erivan, Middle Brother, Puppet", calico: "Calico, Youngest Brother, Moth" },
+          edges: { se: "Division of labor · Mutual reliance", sc: "His strongest shield", ec: "Daily bickering" },
+          viewIntro: "View",
+          viewHim: "View him",
+          highlights: "Highlights",
+          bonds: "Brotherly Bonds",
+          pick: "Tap a brother to see how he connects to the other two.",
+          more: "Want to know more? See their profiles in the Character Archive below."
+        }
+      };
       var PEOPLE = {
-        home: {
-          accent: "var(--accent-home)",
-          title: "Merzades 家族",
-          badge: "家族總覽",
-          text: "三兄弟，三段人生，一個家。三人各自走過截然不同的人生，死後以沙、木偶與羽蛾的姿態重逢——同一個屋簷下，三段關係各自精彩。"
+        zh: {
+          home: {
+            accent: "var(--accent-home)",
+            title: "Merzades 家族",
+            badge: "家族總覽",
+            text: "三兄弟，三段人生，一個家。三人各自走過截然不同的人生，死後以沙、木偶與羽蛾的姿態重逢——同一個屋簷下，三段關係各自精彩。"
+          },
+          silvano: {
+            accent: "var(--accent-s)",
+            title: "Silvano",
+            badge: "大哥 · 沙之惡魔",
+            hook: "把『守住家族』當成信條的長兄",
+            teaser: "右臉的裂痕，是他怎麼也抹不掉的印記。",
+            tags: ["沙化能力", "家族支柱", "沉穩可靠", "惡趣味玩笑"],
+            high: [
+              "身體介於動力沙與咖啡渣之間，能迅速重組；右臉的裂痕是無法消失的印記。",
+              "喜歡開玩笑看別人尷尬，常問人喜不喜歡海邊，說要送人「海景第一排」。",
+              "生前經營建築公司。"
+            ],
+            rel: [
+              { id: "erivan", role: "二哥", text: "責任分工、長期相互依賴——Erivan 在實務上補足大哥，大哥則是讓 Erivan 腦中噪音安靜下來的存在。" },
+              { id: "calico", role: "小弟", text: "Calico 最堅固的後盾——小弟的無條件依賴，讓大哥的守護者定位更加堅定。" }
+            ]
+          },
+          erivan: {
+            accent: "var(--accent-e)",
+            title: "Erivan",
+            badge: "二哥 · 木偶惡魔",
+            hook: "在冷峻世界裡守護平靜的二哥",
+            teaser: "左眼窩裡的紫色小花，只在想念家人時綻放。",
+            tags: ["過度共感", "木質機械人偶", "冷靜吐槽", "蜂蜜與罐頭"],
+            high: [
+              "左眼窩生著紫色小花，開心、害羞或思念家人時會綻放。",
+              "客氣禮貌卻帶距離感，遇到無意義的對話會冷靜吐槽。",
+              "身高 212 cm，生前任職公務體系。"
+            ],
+            rel: [
+              { id: "silvano", role: "大哥", text: "長期相互依賴的責任分工——他在實務上補足大哥，大哥則是讓他腦中噪音安靜下來的存在。" },
+              { id: "calico", role: "小弟", text: "日常鬥嘴的組合——Calico 最愛惹他，他嘴上嫌棄，卻總是無底線縱容。" }
+            ]
+          },
+          calico: {
+            accent: "var(--accent-c)",
+            title: "Calico",
+            badge: "小弟 · 羽蛾惡魔",
+            hook: "嘴砲滿點、家人是唯一底線的小弟",
+            teaser: "平時戴著特製眼罩——因為他的雙眼會引發怒意。",
+            tags: ["地下羽球明星", "致怒雙眼", "致敏鱗粉", "喜歡甜品"],
+            high: [
+              "有三對羽狀翅膀與觸角，平時戴特製眼罩，遮住會引發怒意的雙眼。",
+              "鱗粉與致怒效果對兩位哥哥無效。",
+              "怕泡水，身高 144 cm。"
+            ],
+            rel: [
+              { id: "silvano", role: "大哥", text: "最堅固的後盾與無條件的依賴——大哥的守護，也因他而更加堅定。" },
+              { id: "erivan", role: "二哥", text: "日常鬥嘴的組合——他最愛惹二哥，二哥嘴上嫌棄，卻無底線縱容他。" }
+            ]
+          }
         },
-        silvano: {
-          accent: "var(--accent-s)",
-          title: "Silvano",
-          badge: "大哥 · 沙之惡魔",
-          hook: "把『守住家族』當成信條的長兄",
-          teaser: "右臉的裂痕，是他怎麼也抹不掉的印記。",
-          tags: ["沙化能力", "家族支柱", "沉穩可靠", "惡趣味玩笑"],
-          high: [
-            "身體介於動力沙與咖啡渣之間，能迅速重組；右臉的裂痕是無法消失的印記。",
-            "喜歡開玩笑看別人尷尬，常問人喜不喜歡海邊，說要送人「海景第一排」。",
-            "生前經營建築公司。"
-          ],
-          rel: [
-            { id: "erivan", role: "二哥", text: "責任分工、長期相互依賴——Erivan 在實務上補足大哥，大哥則是讓 Erivan 腦中噪音安靜下來的存在。" },
-            { id: "calico", role: "小弟", text: "Calico 最堅固的後盾——小弟的無條件依賴，讓大哥的守護者定位更加堅定。" }
-          ]
-        },
-        erivan: {
-          accent: "var(--accent-e)",
-          title: "Erivan",
-          badge: "二哥 · 木偶惡魔",
-          hook: "在冷峻世界裡守護平靜的二哥",
-          teaser: "左眼窩裡的紫色小花，只在想念家人時綻放。",
-          tags: ["過度共感", "木質機械人偶", "冷靜吐槽", "蜂蜜與罐頭"],
-          high: [
-            "左眼窩生著紫色小花，開心、害羞或思念家人時會綻放。",
-            "客氣禮貌卻帶距離感，遇到無意義的對話會冷靜吐槽。",
-            "身高 212 cm，生前任職公務體系。"
-          ],
-          rel: [
-            { id: "silvano", role: "大哥", text: "長期相互依賴的責任分工——他在實務上補足大哥，大哥則是讓他腦中噪音安靜下來的存在。" },
-            { id: "calico", role: "小弟", text: "日常鬥嘴的組合——Calico 最愛惹他，他嘴上嫌棄，卻總是無底線縱容。" }
-          ]
-        },
-        calico: {
-          accent: "var(--accent-c)",
-          title: "Calico",
-          badge: "小弟 · 羽蛾惡魔",
-          hook: "嘴砲滿點、家人是唯一底線的小弟",
-          teaser: "平時戴著特製眼罩——因為他的雙眼會引發怒意。",
-          tags: ["地下羽球明星", "致怒雙眼", "致敏鱗粉", "喜歡甜品"],
-          high: [
-            "有三對羽狀翅膀與觸角，平時戴特製眼罩，遮住會引發怒意的雙眼。",
-            "鱗粉與致怒效果對兩位哥哥無效。",
-            "怕泡水，身高 144 cm。"
-          ],
-          rel: [
-            { id: "silvano", role: "大哥", text: "最堅固的後盾與無條件的依賴——大哥的守護，也因他而更加堅定。" },
-            { id: "erivan", role: "二哥", text: "日常鬥嘴的組合——他最愛惹二哥，二哥嘴上嫌棄，卻無底線縱容他。" }
-          ]
+        en: {
+          home: {
+            accent: "var(--accent-home)",
+            title: "The Merzades Family",
+            badge: "Family Overview",
+            text: "Three brothers. Three lives. One family. Each walked a completely different life, and after death they reunited as sand, puppet, and moth — under one roof, three relationships, each with its own story."
+          },
+          silvano: {
+            accent: "var(--accent-s)",
+            title: "Silvano",
+            badge: "Eldest Brother · Sand Demon",
+            hook: "The eldest brother who made 'protect the family' his creed",
+            teaser: "The crack on his right cheek is a mark he can never erase.",
+            tags: ["Sand powers", "Family pillar", "Steady and reliable", "Wicked sense of humor"],
+            high: [
+              "His body lies somewhere between kinetic sand and coffee grounds and can reassemble in moments; the crack on his right cheek is a mark that never fades.",
+              "He loves joking around to watch others squirm, often asking if they like the seaside and offering them a 'front-row ocean view.'",
+              "In life, he ran a construction company."
+            ],
+            rel: [
+              { id: "erivan", role: "Middle Brother", text: "Division of labor, long-term mutual reliance — Erivan covers the practical side for his eldest brother, while Silvano is the one who quiets the noise in Erivan's head." },
+              { id: "calico", role: "Youngest Brother", text: "His strongest shield — Calico's unconditional reliance makes Silvano's resolve as a guardian even firmer." }
+            ]
+          },
+          erivan: {
+            accent: "var(--accent-e)",
+            title: "Erivan",
+            badge: "Middle Brother · Puppet Demon",
+            hook: "The middle brother guarding his calm in a cold, harsh world",
+            teaser: "The little purple flower in his left eye socket blooms only when he misses his family.",
+            tags: ["Over-empathy", "Wooden mechanical puppet", "Dry comebacks", "Honey and canned food"],
+            high: [
+              "A small purple flower grows in his left eye socket, blooming when he is happy, shy, or missing his family.",
+              "Polite and courteous but distant, he answers pointless conversation with calm, dry comebacks.",
+              "212 cm tall; in life, he worked in the civil service."
+            ],
+            rel: [
+              { id: "silvano", role: "Eldest Brother", text: "Long-term mutual reliance and a clear division of labor — he covers the practical matters for his eldest brother, who in turn quiets the noise in his head." },
+              { id: "calico", role: "Youngest Brother", text: "Daily bickering — Calico loves provoking him; he grumbles about it, but indulges him without limit." }
+            ]
+          },
+          calico: {
+            accent: "var(--accent-c)",
+            title: "Calico",
+            badge: "Youngest Brother · Moth Demon",
+            hook: "All banter, with family as his one unbreakable line",
+            teaser: "He usually wears a special eyepatch — because his eyes can provoke rage.",
+            tags: ["Underground badminton star", "Rage-inducing eyes", "Allergenic scales", "Loves sweets"],
+            high: [
+              "He has three pairs of feathery wings and antennae, and usually wears a special eyepatch over his rage-inducing eyes.",
+              "His scales and rage effect have no effect on his two older brothers.",
+              "Afraid of getting wet; 144 cm tall."
+            ],
+            rel: [
+              { id: "silvano", role: "Eldest Brother", text: "His strongest shield and unconditional reliance — his eldest brother's protection grows firmer because of him." },
+              { id: "erivan", role: "Middle Brother", text: "Daily bickering — he loves provoking his middle brother, who grumbles but indulges him without limit." }
+            ]
+          }
         }
       };
       var ORDER = ["silvano", "erivan", "calico"];
       var graph = document.getElementById("graph");
       var detail = document.getElementById("detail");
       var nodes = graph.querySelectorAll("[data-select]");
+      var langToggle = document.getElementById("langToggle");
+      var currentId = "home";
+      var currentLang = "zh";
+
+      function detectLang() {
+        try {
+          var params = new URLSearchParams(window.location.search);
+          var q = params.get("lang");
+          if (q === "en" || q === "zh") return q;
+        } catch (e) {}
+        try {
+          var saved = window.localStorage.getItem("merzades-lang");
+          if (saved === "en" || saved === "zh") return saved;
+        } catch (e) {}
+        return "zh";
+      }
+      function saveLang(lang) {
+        try { window.localStorage.setItem("merzades-lang", lang); } catch (e) {}
+      }
 
       function esc(s) {
         return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
       }
 
       function render(id) {
-        var p = PEOPLE[id];
+        currentId = id;
+        var dict = PEOPLE[currentLang];
+        var ui = UI[currentLang];
+        var p = dict[id];
         detail.style.setProperty("--accent", p.accent);
         var html = '<div class="detail-inner">';
         html += '<div class="d-head"><h2 class="d-title">' + esc(p.title) + '</h2>';
@@ -564,15 +748,15 @@
           html += '<p class="d-text">' + esc(p.text) + '</p>';
           html += '<div class="d-list">';
           ORDER.forEach(function (k) {
-            var b = PEOPLE[k];
+            var b = dict[k];
             html += '<button type="button" class="d-row" data-select="' + k + '">'
               + '<span class="r-top"><span class="r-name">' + esc(b.title) + '</span>'
               + '<span class="r-role">' + esc(b.badge) + '</span>'
-              + '<span class="r-go">看介紹</span></span>'
-              + '<span class="r-teaser">' + esc(b.hook) + '——' + esc(b.teaser) + '</span></button>';
+              + '<span class="r-go">' + esc(ui.viewIntro) + '</span></span>'
+              + '<span class="r-teaser">' + esc(b.hook) + (currentLang === "zh" ? "——" : " — ") + esc(b.teaser) + '</span></button>';
           });
           html += '</div>';
-          html += '<p class="d-pick">點一位兄弟，看看他和另外兩人的關係。</p>';
+          html += '<p class="d-pick">' + esc(ui.pick) + '</p>';
         } else {
           html += '<p class="d-hook">' + esc(p.hook) + '</p>';
           html += '<div class="tags">';
@@ -580,22 +764,22 @@
             html += '<span class="tag">' + esc(t) + '</span>';
           });
           html += '</div>';
-          html += '<div class="sec-label">亮點</div><ul class="d-high">';
+          html += '<div class="sec-label">' + esc(ui.highlights) + '</div><ul class="d-high">';
           p.high.forEach(function (h) {
             html += '<li>' + esc(h) + '</li>';
           });
           html += '</ul>';
-          html += '<div class="d-rel"><div class="sec-label">兄弟關係</div><div class="rel-cards">';
+          html += '<div class="d-rel"><div class="sec-label">' + esc(ui.bonds) + '</div><div class="rel-cards">';
           p.rel.forEach(function (r) {
-            var o = PEOPLE[r.id];
+            var o = dict[r.id];
             html += '<button type="button" class="rel-card" data-select="' + r.id + '">'
               + '<span class="rc-head"><span class="rc-name">' + esc(o.title) + '</span>'
               + '<span class="rc-role">' + esc(r.role) + '</span>'
-              + '<span class="rc-go">看他</span></span>'
+              + '<span class="rc-go">' + esc(ui.viewHim) + '</span></span>'
               + '<span class="rc-text">' + esc(r.text) + '</span></button>';
           });
           html += '</div></div>';
-          html += '<p class="d-more">完整檔案在下方，劇透內容收在角色頁裡。</p>';
+          html += '<p class="d-more">' + esc(ui.more) + '</p>';
         }
         html += '</div>';
         detail.innerHTML = html;
@@ -612,12 +796,63 @@
         render(id);
       }
 
+      function applyLang(lang, save) {
+        currentLang = lang;
+        var ui = UI[lang];
+        document.documentElement.lang = ui.htmlLang;
+        document.title = ui.docTitle;
+        document.body.setAttribute("data-lang", lang);
+        document.getElementById("mainTitle").innerHTML = ui.titleHtml;
+        document.getElementById("tagline").textContent = ui.tagline;
+        document.getElementById("hint").textContent = ui.hint;
+        graph.setAttribute("aria-label", ui.graphAria);
+        langToggle.textContent = ui.toggleText;
+        langToggle.setAttribute("aria-label", ui.toggleLabel);
+        // center node
+        var center = graph.querySelector(".node-center");
+        if (center) {
+          center.setAttribute("aria-label", ui.centerAria);
+          var cr = center.querySelector(".role");
+          if (cr) cr.textContent = ui.centerRole;
+        }
+        ORDER.forEach(function (k) {
+          var cls = k === "silvano" ? ".node-s" : (k === "erivan" ? ".node-e" : ".node-c");
+          var node = graph.querySelector(cls);
+          if (node) {
+            node.setAttribute("aria-label", ui.nodeAria[k]);
+            var role = node.querySelector(".role");
+            if (role) role.textContent = ui.nodeRole[k];
+          }
+        });
+        graph.querySelectorAll(".edge-label").forEach(function (el) {
+          var key = el.getAttribute("data-edge");
+          if (key && ui.edges[key]) el.textContent = ui.edges[key];
+        });
+        if (save) saveLang(lang);
+        render(currentId);
+        // restore active highlight after render (render doesn't change graph attr, but keep pressed states)
+        nodes.forEach(function (n) {
+          n.setAttribute("aria-pressed", n.getAttribute("data-select") === currentId ? "true" : "false");
+        });
+        graph.setAttribute("data-active", currentId);
+      }
+
       nodes.forEach(function (n) {
         n.addEventListener("click", function () { select(n.getAttribute("data-select")); });
         n.addEventListener("focus", function () { select(n.getAttribute("data-select")); });
       });
+      langToggle.addEventListener("click", function () {
+        applyLang(currentLang === "zh" ? "en" : "zh", true);
+      });
 
-      render("home");
+      currentLang = detectLang();
+      // initial render without overwriting URL-param choice persistence? Save detected lang if from URL
+      try {
+        var qlang = new URLSearchParams(window.location.search).get("lang");
+        if (qlang === "en" || qlang === "zh") saveLang(qlang);
+      } catch (e) {}
+      applyLang(currentLang, false);
+      select("home");
     </script>
   </body>
 </html>
