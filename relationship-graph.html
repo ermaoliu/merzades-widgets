@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light" />
+    <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="data:," />
     <title>Merzades 互動關係圖</title>
     <style>
@@ -13,9 +13,9 @@
     <style>
       :root {
         --bg: #ffffff;
-        --bg-soft: #fdf8ec;
+        --bg-soft: #ffffff;
         --card: #ffffff;
-        --card-outer: #fffdf8;
+        --card-outer: #ffffff;
         --ink: #22402f;
         --ink-soft: #4c6353;
         --brown: #8a6844;
@@ -23,12 +23,34 @@
         --line: #b99a6b;
         --line-dim: #e3d3ae;
         --accent-home: #2e5c40;
+        --center-bg: #2e5c40;
         --accent-s: #b07d2b;
         --accent-e: #8a5a30;
         --accent-c: #6f639f;
         --shadow: 0 4px 14px rgba(90, 64, 32, .10);
         --shadow-outer: 0 12px 32px rgba(90, 64, 32, .12);
-        color-scheme: light;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141d17;
+          --bg-soft: #1d2a21;
+          --card: #1d2a21;
+          --card-outer: #18231c;
+          --ink: #f2ecd9;
+          --ink-soft: #b3c2ab;
+          --brown: #c9ab7e;
+          --brown-soft: #7d6a4c;
+          --line: #8a7a58;
+          --line-dim: #31453a;
+          --accent-home: #8fc79e;
+          --center-bg: #35684a;
+          --accent-s: #d9a84e;
+          --accent-e: #cf9a5f;
+          --accent-c: #a89ed8;
+          --shadow: 0 4px 14px rgba(0, 0, 0, .45);
+          --shadow-outer: 0 12px 32px rgba(0, 0, 0, .5);
+        }
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -212,7 +234,7 @@
         width: 92px; height: 92px;
         padding: 8px 4px 7px;
         border-radius: 50%;
-        background: var(--accent-home);
+        background: var(--center-bg);
         border-color: var(--brown);
         color: #fdf6e3;
         animation-delay: 0s;
@@ -291,7 +313,7 @@
         font-size: 11.5px;
         letter-spacing: .04em;
         color: var(--ink);
-        background: color-mix(in srgb, var(--accent) 12%, var(--bg-soft));
+        background: var(--card);
         border: 1px solid var(--accent);
         border-radius: 999px;
         padding: 1px 8px;
