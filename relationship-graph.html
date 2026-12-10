@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="color-scheme" content="light dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="icon" href="data:," />
     <title>Merzades 互動關係圖</title>
     <style>
@@ -12,40 +12,23 @@
     </style>
     <style>
       :root {
-        --bg: #f6ecd7;
-        --bg-soft: #fbf5e6;
-        --card: #fffaf0;
+        --bg: #ffffff;
+        --bg-soft: #fdf8ec;
+        --card: #ffffff;
+        --card-outer: #fffdf8;
         --ink: #22402f;
         --ink-soft: #4c6353;
         --brown: #8a6844;
         --brown-soft: #c9ab7e;
         --line: #b99a6b;
-        --line-dim: #d9c8a6;
+        --line-dim: #e3d3ae;
         --accent-home: #2e5c40;
         --accent-s: #b07d2b;
         --accent-e: #8a5a30;
         --accent-c: #6f639f;
-        --shadow: 0 6px 18px rgba(90, 64, 32, .14);
+        --shadow: 0 4px 14px rgba(90, 64, 32, .10);
+        --shadow-outer: 0 12px 32px rgba(90, 64, 32, .12);
         color-scheme: light;
-      }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          --bg: #1f2a22;
-          --bg-soft: #26332a;
-          --card: #2b3a2e;
-          --ink: #eee3c6;
-          --ink-soft: #bfc9b4;
-          --brown: #c2a06e;
-          --brown-soft: #8a7150;
-          --line: #9a7f55;
-          --line-dim: #55624f;
-          --accent-home: #9cc7a8;
-          --accent-s: #e0aa4e;
-          --accent-e: #cf9a63;
-          --accent-c: #b3a8dd;
-          --shadow: 0 6px 18px rgba(0, 0, 0, .35);
-          color-scheme: dark;
-        }
       }
       * { box-sizing: border-box; }
       html, body { margin: 0; }
@@ -54,11 +37,19 @@
         color: var(--ink);
         font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
         -webkit-font-smoothing: antialiased;
+        padding: 10px;
+        padding-bottom: max(10px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
       }
+      /* the whole widget sits in one large rounded card on the white page,
+         so its rounded corners stay visible inside Notion's square embed block */
       .wrap {
-        max-width: 900px;
+        max-width: 980px;
         margin: 0 auto;
-        padding: 14px 16px 16px;
+        padding: 12px 14px 14px;
+        background: var(--card-outer);
+        border: 1.5px solid var(--brown-soft);
+        border-radius: 24px;
+        box-shadow: var(--shadow-outer);
       }
 
       /* ---------- header ---------- */
@@ -68,50 +59,49 @@
         justify-content: space-between;
         gap: 12px;
         flex-wrap: wrap;
-        margin-bottom: 12px;
+        margin-bottom: 10px;
       }
       h1 {
         margin: 0;
         font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
-        font-size: 21px;
+        font-size: 19px;
         letter-spacing: .04em;
         font-weight: 700;
       }
-      h1 .en { font-size: 19px; }
+      h1 .en { font-size: 17.5px; }
       .tagline {
-        margin: 3px 0 0;
-        font-size: 13px;
+        margin: 2px 0 0;
+        font-size: 12px;
         color: var(--ink-soft);
         letter-spacing: .06em;
       }
       .hint {
         margin: 0;
-        font-size: 12px;
+        font-size: 11.5px;
         color: var(--ink-soft);
         background: var(--bg-soft);
         border: 1px dashed var(--brown-soft);
         border-radius: 999px;
-        padding: 5px 11px;
+        padding: 4px 10px;
         white-space: nowrap;
       }
 
       /* ---------- stage layout ---------- */
       .stage {
         display: grid;
-        grid-template-columns: minmax(0, 1.25fr) minmax(0, .9fr);
-        gap: 14px;
+        grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        gap: 12px;
         align-items: stretch;
       }
 
       /* ---------- graph ---------- */
       .graph {
         position: relative;
-        height: 100%;
-        min-height: 420px;
+        height: 424px;
+        min-height: 0;
         background: var(--bg-soft);
-        border: 1.5px solid var(--brown);
-        border-radius: 20px;
-        box-shadow: var(--shadow);
+        border: 1px solid var(--line-dim);
+        border-radius: 18px;
         overflow: hidden;
       }
       .graph::before {
@@ -183,8 +173,8 @@
         align-items: center;
         justify-content: center;
         gap: 3px;
-        width: 122px;
-        padding: 11px 8px 10px;
+        width: 118px;
+        padding: 10px 8px 9px;
         background: var(--card);
         color: var(--ink);
         border: 2px solid var(--brown);
@@ -204,7 +194,7 @@
       }
       .node .name {
         font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
-        font-size: 17.5px;
+        font-size: 17px;
         font-weight: 700;
         letter-spacing: .02em;
         line-height: 1.2;
@@ -213,13 +203,13 @@
       .node-e .name { color: var(--accent-e); }
       .node-c .name { color: var(--accent-c); }
       .node .role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
-      .node-s { left: 50%; top: 16.5%; animation-delay: .04s; }
-      .node-e { left: 17%; top: 79%; animation-delay: .1s; }
-      .node-c { left: 83%; top: 79%; animation-delay: .16s; }
+      .node-s { left: 50%; top: 14%; animation-delay: .04s; }
+      .node-e { left: 14%; top: 81%; animation-delay: .1s; }
+      .node-c { left: 86%; top: 81%; animation-delay: .16s; }
 
       .node-center {
-        left: 50%; top: 53%;
-        width: 96px; height: 96px;
+        left: 50%; top: 54%;
+        width: 92px; height: 92px;
         padding: 8px 4px 7px;
         border-radius: 50%;
         background: var(--accent-home);
@@ -227,9 +217,6 @@
         color: #fdf6e3;
         animation-delay: 0s;
         z-index: 3;
-      }
-      @media (prefers-color-scheme: dark) {
-        .node-center { color: #1f2a22; }
       }
       .node-center .name { font-size: 15px; color: inherit; }
       .node-center .role { color: inherit; opacity: .85; font-size: 11.5px; }
@@ -257,10 +244,9 @@
       /* ---------- detail panel ---------- */
       .detail {
         background: var(--card);
-        border: 1.5px solid var(--brown);
-        border-radius: 20px;
-        box-shadow: var(--shadow);
-        padding: 16px 17px;
+        border: 1px solid var(--line-dim);
+        border-radius: 18px;
+        padding: 11px 14px;
         display: flex;
         --accent: var(--accent-home);
       }
@@ -269,18 +255,17 @@
         from { opacity: 0; transform: translateY(6px); }
         to   { opacity: 1; transform: translateY(0); }
       }
-      .d-head { margin-bottom: 8px; }
+      .d-head { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 9px; margin-bottom: 7px; }
       .d-title {
         margin: 0;
         font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
-        font-size: 20px;
+        font-size: 18px;
         font-weight: 700;
         line-height: 1.25;
       }
       .d-badge {
         display: inline-block;
-        margin-top: 4px;
-        font-size: 11.5px;
+        font-size: 11px;
         letter-spacing: .1em;
         color: var(--accent);
         border: 1px solid var(--accent);
@@ -290,39 +275,39 @@
       }
       .d-text {
         margin: 0;
-        font-size: 14px;
-        line-height: 1.75;
+        font-size: 13px;
+        line-height: 1.6;
         color: var(--ink);
       }
       .d-hook {
-        margin: 0 0 10px;
+        margin: 0 0 7px;
         font-family: Georgia, "Songti TC", "Noto Serif TC", serif;
-        font-size: 16.5px;
+        font-size: 15px;
         font-weight: 700;
-        line-height: 1.55;
+        line-height: 1.45;
       }
-      .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 13px; }
+      .tags { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; }
       .tag {
-        font-size: 12px;
+        font-size: 11.5px;
         letter-spacing: .04em;
         color: var(--ink);
         background: color-mix(in srgb, var(--accent) 12%, var(--bg-soft));
         border: 1px solid var(--accent);
         border-radius: 999px;
-        padding: 2px 9px;
+        padding: 1px 8px;
       }
       .sec-label {
-        font-size: 11.5px;
+        font-size: 11px;
         letter-spacing: .12em;
         color: var(--ink-soft);
-        margin-bottom: 6px;
+        margin-bottom: 4px;
       }
-      .d-high { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 7px; }
+      .d-high { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
       .d-high li {
         position: relative;
-        padding-left: 16px;
-        font-size: 13.5px;
-        line-height: 1.65;
+        padding-left: 14px;
+        font-size: 12.5px;
+        line-height: 1.5;
       }
       .d-high li::before {
         content: "";
@@ -335,11 +320,11 @@
       }
 
       .d-rel {
-        margin-top: 13px;
-        padding-top: 11px;
+        margin-top: 9px;
+        padding-top: 8px;
         border-top: 1px dashed var(--brown-soft);
       }
-      .rel-cards { display: flex; flex-direction: column; gap: 7px; }
+      .rel-cards { display: flex; flex-direction: column; gap: 6px; }
       .rel-card {
         font: inherit;
         text-align: left;
@@ -347,38 +332,38 @@
         color: var(--ink);
         background: var(--bg-soft);
         border: 1px solid var(--brown-soft);
-        border-radius: 12px;
-        padding: 8px 11px;
+        border-radius: 10px;
+        padding: 6px 10px;
         cursor: pointer;
         transition: border-color .2s ease, transform .2s ease;
       }
       .rel-card:hover { border-color: var(--brown); transform: translateX(2px); }
       .rel-card:focus-visible { outline: 2px solid var(--accent-home); outline-offset: 2px; }
-      .rel-card .rc-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
-      .rel-card .rc-name { font-family: Georgia, serif; font-weight: 700; font-size: 14.5px; }
-      .rel-card .rc-role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
-      .rel-card .rc-go { margin-left: auto; font-size: 12px; color: var(--accent); font-weight: 700; white-space: nowrap; }
-      .rel-card .rc-text { display: block; font-size: 13px; line-height: 1.6; }
+      .rel-card .rc-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 1px; }
+      .rel-card .rc-name { font-family: Georgia, serif; font-weight: 700; font-size: 13.5px; }
+      .rel-card .rc-role { font-size: 11px; color: var(--ink-soft); letter-spacing: .1em; }
+      .rel-card .rc-go { margin-left: auto; font-size: 11.5px; color: var(--accent); font-weight: 700; white-space: nowrap; }
+      .rel-card .rc-text { display: block; font-size: 12.5px; line-height: 1.45; }
 
       .d-more {
-        margin: 13px 0 0;
-        padding-top: 10px;
+        margin: 8px 0 0;
+        padding-top: 6px;
         border-top: 1px dashed var(--brown-soft);
-        font-size: 12.5px;
-        line-height: 1.6;
+        font-size: 12px;
+        line-height: 1.5;
         color: var(--ink-soft);
         text-align: center;
       }
 
-      .d-list { display: flex; flex-direction: column; gap: 7px; margin-top: 12px; }
+      .d-list { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
       .d-row {
         display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
         width: 100%;
         font: inherit; text-align: left;
         background: var(--bg-soft);
         border: 1px solid var(--brown-soft);
-        border-radius: 12px;
-        padding: 9px 12px;
+        border-radius: 10px;
+        padding: 7px 10px;
         cursor: pointer;
         color: var(--ink);
         transition: border-color .2s ease, transform .2s ease;
@@ -386,33 +371,38 @@
       .d-row:hover { border-color: var(--brown); transform: translateX(2px); }
       .d-row:focus-visible { outline: 2px solid var(--accent-home); outline-offset: 2px; }
       .d-row .r-top { display: flex; align-items: baseline; gap: 8px; width: 100%; }
-      .d-row .r-name { font-family: Georgia, serif; font-weight: 700; font-size: 15px; }
-      .d-row .r-role { font-size: 11.5px; color: var(--ink-soft); letter-spacing: .1em; }
-      .d-row .r-go { margin-left: auto; font-size: 12px; color: var(--accent-home); font-weight: 700; white-space: nowrap; }
-      .d-row .r-teaser { font-size: 12.5px; line-height: 1.6; color: var(--ink-soft); }
+      .d-row .r-name { font-family: Georgia, serif; font-weight: 700; font-size: 14px; }
+      .d-row .r-role { font-size: 11px; color: var(--ink-soft); letter-spacing: .1em; }
+      .d-row .r-go { margin-left: auto; font-size: 11.5px; color: var(--accent-home); font-weight: 700; white-space: nowrap; }
+      .d-row .r-teaser { font-size: 12px; line-height: 1.5; color: var(--ink-soft); }
       .d-pick {
-        margin: 11px 0 0;
-        font-size: 12.5px;
+        margin: 8px 0 0;
+        font-size: 12px;
         color: var(--ink-soft);
         text-align: center;
       }
 
       /* ---------- narrow / mobile ---------- */
       @media (max-width: 640px) {
-        .wrap { padding: 12px 12px 14px; }
-        h1 { font-size: 19px; }
+        body { padding: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+        .wrap { padding: 10px 10px 12px; border-radius: 20px; }
+        h1 { font-size: 17px; }
+        h1 .en { font-size: 16px; }
+        .tagline { font-size: 11.5px; }
         .hint { display: none; }
-        .stage { grid-template-columns: 1fr; gap: 12px; }
-        .graph { height: 300px; min-height: 0; }
-        .node { width: 104px; padding: 9px 5px 8px; border-radius: 14px; }
-        .node .name { font-size: 15px; }
-        .node .role { font-size: 11px; }
-        .node-center { width: 82px; height: 82px; }
-        .node-center .name { font-size: 13px; }
+        header { margin-bottom: 8px; }
+        .stage { grid-template-columns: 1fr; gap: 10px; }
+        .graph { height: 290px; }
+        .node { width: 98px; padding: 8px 4px 7px; border-radius: 13px; }
+        .node .name { font-size: 14.5px; }
+        .node .role { font-size: 10.5px; }
+        .node-center { width: 78px; height: 78px; }
+        .node-center .name { font-size: 12.5px; }
+        .node-center .role { font-size: 10.5px; }
         .edge-label { font-size: 10px; padding: 1px 6px; }
-        .detail { padding: 14px 15px; }
-        .d-text { font-size: 13.5px; }
-        .d-hook { font-size: 15.5px; }
+        .detail { padding: 11px 12px; }
+        .d-text { font-size: 12.5px; }
+        .d-hook { font-size: 14.5px; }
       }
 
       @media (prefers-reduced-motion: reduce) {
@@ -438,18 +428,18 @@
         <div class="graph" id="graph" data-active="home" aria-label="Merzades 家族關係圖">
           <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
             <!-- brother triangle -->
-            <line x1="50" y1="16.5" x2="17" y2="79" data-rel="silvano erivan" />
-            <line x1="17" y1="79" x2="83" y2="79" data-rel="erivan calico" />
-            <line x1="83" y1="79" x2="50" y2="16.5" data-rel="calico silvano" />
+            <line x1="50" y1="14" x2="14" y2="81" data-rel="silvano erivan" />
+            <line x1="14" y1="81" x2="86" y2="81" data-rel="erivan calico" />
+            <line x1="86" y1="81" x2="50" y2="14" data-rel="calico silvano" />
             <!-- family spokes -->
-            <line class="spoke" x1="50" y1="53" x2="50" y2="16.5" data-rel="silvano" />
-            <line class="spoke" x1="50" y1="53" x2="17" y2="79" data-rel="erivan" />
-            <line class="spoke" x1="50" y1="53" x2="83" y2="79" data-rel="calico" />
+            <line class="spoke" x1="50" y1="54" x2="50" y2="14" data-rel="silvano" />
+            <line class="spoke" x1="50" y1="54" x2="14" y2="81" data-rel="erivan" />
+            <line class="spoke" x1="50" y1="54" x2="86" y2="81" data-rel="calico" />
           </svg>
 
-          <span class="edge-label" style="left:29%; top:44%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
-          <span class="edge-label" style="left:71%; top:44%;" data-rel="silvano calico">最堅固的後盾</span>
-          <span class="edge-label" style="left:50%; top:71.5%;" data-rel="erivan calico">日常鬥嘴</span>
+          <span class="edge-label" style="left:30%; top:45%;" data-rel="silvano erivan">責任分工 · 相互依賴</span>
+          <span class="edge-label" style="left:70%; top:45%;" data-rel="silvano calico">最堅固的後盾</span>
+          <span class="edge-label" style="left:50%; top:72%;" data-rel="erivan calico">日常鬥嘴</span>
 
           <button type="button" class="node node-center" data-select="home" aria-pressed="true" aria-label="Merzades 家族總覽">
             <span class="name">Merzades</span>
