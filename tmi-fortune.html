@@ -149,6 +149,13 @@
   }
   .draw-btn:hover{filter:brightness(1.08)}
   .draw-btn:disabled{opacity:.55;cursor:wait}
+  .daily-hint{
+    margin-top:10px;
+    font-size:.85rem;
+    color:var(--muted);
+    letter-spacing:.04em;
+    line-height:1.6;
+  }
   .counter{
     margin-top:12px;
     font-size:.88rem;
@@ -213,6 +220,13 @@
   .slip.rare{
     border-color:var(--gold);
     box-shadow:0 0 0 1px var(--gold) inset, 0 8px 22px rgba(185,138,30,.14);
+  }
+  .remaining{
+    margin-top:6px;
+    font-size:.88rem;
+    color:var(--heading);
+    font-weight:700;
+    letter-spacing:.05em;
   }
   .slip-text{
     margin:18px 0 0;
@@ -284,7 +298,9 @@
         </svg>
       </div>
       <button type="button" class="draw-btn" id="drawBtn">搖一支籤</button>
+      <div class="daily-hint" id="dailyHint"></div>
       <div class="counter" id="counter"></div>
+      <div class="remaining" id="remaining"></div>
       <div class="reshuffle-note" id="reshuffleNote"></div>
     </div>
 
@@ -352,16 +368,21 @@
 
   var TOTAL = ENTRIES.length;
 
+  var DAILY_CAP = 5;
+
   var UI = {
     zh: {
       title:"TMI 籤筒",
       intro:"籤筒裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。",
       draw:"搖一支籤",
       drawAgain:"再搖一支",
+      doneToday:"今日籤已抽完，明天再來",
+      hint:"一天最多抽五支，慢慢集滿 35 支冷門知識。",
       placeholder:"筒裡一共 " + TOTAL + " 支籤。搖一支，看看今天抽到誰的冷門知識。",
       common:"普通籤",
       rare:"稀有籤",
       counter:function(x){ return "已抽 <b>" + x + "</b> / " + TOTAL; },
+      remaining:function(x){ return "今日還可抽 " + x + " 支"; },
       reshuffled:"籤筒抽完了，已經重新洗過一輪。",
       stickNo:function(n){ return "第 " + n + " 支籤"; },
       toggleLabel:"EN"
@@ -371,10 +392,13 @@
       intro:"These sticks hold obscure trivia that may not appear on the character pages. Whatever you draw, consider yourself a little closer to them.",
       draw:"Shake a stick",
       drawAgain:"Shake again",
+      doneToday:"That's all for today — come back tomorrow",
+      hint:"Up to five sticks a day — collect all 35 pieces of trivia.",
       placeholder:"There are " + TOTAL + " sticks in the tube. Shake one out and see whose obscure trivia you get today.",
       common:"Common",
       rare:"Rare",
       counter:function(x){ return "Drawn <b>" + x + "</b> / " + TOTAL; },
+      remaining:function(x){ return x + (x === 1 ? " draw" : " draws") + " left today"; },
       reshuffled:"The tube is empty — all sticks have been reshuffled.",
       stickNo:function(n){ return "Stick No. " + n; },
       toggleLabel:"中文"
@@ -382,6 +406,77 @@
   };
 
   var STORAGE_KEY = "merzades-tmi-lang";
+  var STATE_KEY = "merzades-tmi-cap";
+
+  var storageOK = (function(){
+    try{
+      var k = "merzades-tmi-probe";
+      window.localStorage.setItem(k, "1");
+      window.localStorage.removeItem(k);
+      return true;
+    }catch(e){ return false; }
+  })();
+
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function todayKey(){
+    var d = new Date();
+    return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate());
+  }
+
+  /* Persistent state: {date, count, drawn:[entry indices], last:entry index|null}.
+     - count is today's draw count; it resets when the calendar day changes.
+     - drawn persists across days so entries never repeat until all 35 are
+       collected, at which point the set resets.
+     - last is the most recent stick, so a same-day revisit (including after
+       the cap) shows it again. */
+  var state = null;
+  function freshState(){
+    return { date: todayKey(), count: 0, drawn: [], last: null, lastDate: null };
+  }
+  function validIndex(n){ return typeof n === "number" && n >= 0 && n < TOTAL; }
+  if(storageOK){
+    try{
+      var rawState = window.localStorage.getItem(STATE_KEY);
+      if(rawState){
+        var parsed = JSON.parse(rawState);
+        if(parsed && typeof parsed.date === "string" && Array.isArray(parsed.drawn)){
+          var cleanDrawn = [];
+          parsed.drawn.forEach(function(n){
+            if(validIndex(n) && cleanDrawn.indexOf(n) === -1) cleanDrawn.push(n);
+          });
+          state = {
+            date: parsed.date,
+            count: (typeof parsed.count === "number" && parsed.count >= 0) ? Math.floor(parsed.count) : 0,
+            drawn: cleanDrawn,
+            last: validIndex(parsed.last) ? parsed.last : null,
+            lastDate: (typeof parsed.lastDate === "string") ? parsed.lastDate : null
+          };
+        }
+      }
+    }catch(e){ state = null; }
+  }
+  if(!state) state = freshState();
+  /* Midnight rollover: a new day resets the count; the collected set stays. */
+  if(state.date !== todayKey()){
+    state.date = todayKey();
+    state.count = 0;
+  }
+  function saveState(){
+    if(!storageOK) return;
+    try{ window.localStorage.setItem(STATE_KEY, JSON.stringify(state)); }catch(e){}
+  }
+  function syncDay(){
+    if(state.date !== todayKey()){
+      state.date = todayKey();
+      state.count = 0;
+      saveState();
+      return true;
+    }
+    return false;
+  }
+  function capped(){
+    return storageOK && state.count >= DAILY_CAP;
+  }
 
   function initialLang(){
     try{
@@ -397,7 +492,7 @@
 
   var lang = initialLang();
   var pool = [];
-  var drawnCount = 0;
+  var sessionDrawn = 0; /* fallback counter when storage is unavailable */
   var current = null; /* {entry, number} */
   var busy = false;
   var hasDrawn = false;
@@ -407,7 +502,9 @@
     intro: document.getElementById("ui-intro"),
     langBtn: document.getElementById("langBtn"),
     drawBtn: document.getElementById("drawBtn"),
+    hint: document.getElementById("dailyHint"),
     counter: document.getElementById("counter"),
+    remaining: document.getElementById("remaining"),
     note: document.getElementById("reshuffleNote"),
     slip: document.getElementById("slip"),
     tubeWrap: document.getElementById("tubeWrap")
@@ -420,10 +517,22 @@
     }
     return arr;
   }
-  function refill(){
-    pool = shuffle(ENTRIES.map(function(_, i){ return i; }));
+  function refillPool(){
+    var excluded = storageOK ? state.drawn : [];
+    pool = shuffle(ENTRIES.map(function(_, i){ return i; }).filter(function(i){
+      return excluded.indexOf(i) === -1;
+    }));
   }
-  refill();
+  function collectedCount(){
+    return storageOK ? state.drawn.length : sessionDrawn;
+  }
+  refillPool();
+  if(storageOK && state.last !== null && state.lastDate === todayKey()){
+    /* Same-day revisit: show the last stick drawn (also covers the
+       after-cap revisit, where the button renders disabled). */
+    hasDrawn = true;
+    current = { entry: ENTRIES[state.last], number: state.last + 1 };
+  }
 
   function reducedMotion(){
     return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -436,8 +545,25 @@
     el.intro.textContent = t.intro;
     el.langBtn.textContent = t.toggleLabel;
     el.langBtn.setAttribute("aria-label", lang === "zh" ? "Switch to English" : "切換成中文");
-    el.drawBtn.textContent = hasDrawn ? t.drawAgain : t.draw;
-    el.counter.innerHTML = t.counter(drawnCount);
+    if(capped()){
+      el.drawBtn.textContent = t.doneToday;
+      el.drawBtn.disabled = true;
+    }else if(!busy){
+      el.drawBtn.textContent = hasDrawn ? t.drawAgain : t.draw;
+      el.drawBtn.disabled = false;
+    }
+    if(storageOK){
+      el.hint.textContent = t.hint;
+      el.hint.style.display = "";
+      el.remaining.textContent = t.remaining(Math.max(0, DAILY_CAP - state.count));
+      el.remaining.style.display = "";
+    }else{
+      el.hint.textContent = "";
+      el.hint.style.display = "none";
+      el.remaining.textContent = "";
+      el.remaining.style.display = "none";
+    }
+    el.counter.innerHTML = t.counter(collectedCount());
   }
 
   function renderSlip(animate){
@@ -445,6 +571,7 @@
     if(!current){
       el.slip.className = "slip placeholder";
       el.slip.style.removeProperty("--accent");
+      el.slip.style.removeProperty("--accent-ink");
       el.slip.innerHTML = "";
       var wrap = document.createElement("div");
       var line = document.createElement("div");
@@ -496,15 +623,28 @@
 
   function draw(){
     if(busy) return;
+    /* A page left open past midnight starts a new day's allowance. */
+    if(syncDay()) renderStatic();
+    if(capped()){ renderStatic(); return; }
     var reshuffled = false;
     if(pool.length === 0){
-      refill();
-      drawnCount = 0;
+      /* All 35 collected: reset the set and start a fresh round. */
+      if(storageOK){ state.drawn = []; saveState(); }
+      sessionDrawn = 0;
+      refillPool();
       reshuffled = true;
     }
     var idx = pool.pop();
-    drawnCount += 1;
     hasDrawn = true;
+    if(storageOK){
+      state.count += 1;
+      state.drawn.push(idx);
+      state.last = idx;
+      state.lastDate = todayKey();
+      saveState();
+    }else{
+      sessionDrawn += 1;
+    }
     current = { entry: ENTRIES[idx], number: idx + 1 };
     el.note.textContent = reshuffled ? UI[lang].reshuffled : "";
 
@@ -525,7 +665,7 @@
       window.setTimeout(function(){
         el.tubeWrap.classList.remove("rising");
         busy = false;
-        el.drawBtn.disabled = false;
+        renderStatic(); /* applies the capped state after the 5th draw */
       }, 620);
     }, 660);
   }
@@ -536,7 +676,7 @@
     try{ window.localStorage.setItem(STORAGE_KEY, lang); }catch(e){}
     renderStatic();
     renderSlip(false);
-    if(current){ /* keep reshuffle note language fresh */ }
+    if(el.note.textContent) el.note.textContent = UI[lang].reshuffled;
   });
 
   renderStatic();
