@@ -97,12 +97,25 @@
     cursor:pointer;
   }
   .lang-btn:hover{border-color:var(--heading)}
-  .lang-btn:focus-visible, .swatch:focus-visible{outline:2.5px solid var(--focus); outline-offset:2px}
+  .lang-btn:focus-visible, .swatch:focus-visible, .dl-btn:focus-visible{outline:2.5px solid var(--focus); outline-offset:2px}
+
+  .head-actions{display:flex; flex-direction:column; gap:8px; align-items:stretch}
+  .dl-btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:6px;
+    min-height:34px; padding:6px 13px;
+    border-radius:999px; border:1.5px solid var(--border);
+    background:transparent; color:var(--heading);
+    font-family:inherit; font-size:12.5px; font-weight:700; letter-spacing:.03em;
+    cursor:pointer; white-space:nowrap;
+  }
+  .dl-btn:hover{border-color:var(--heading)}
+  .dl-btn .dl-ico{width:14px; height:14px; flex:0 0 auto}
+  .bro-head .dl-btn{margin-left:auto}
 
   section.brother{padding:13px 0 2px}
   section.brother + section.brother{border-top:1px dashed var(--border-soft); margin-top:9px}
   .bro-head{
-    display:flex; align-items:baseline; gap:10px; flex-wrap:wrap;
+    display:flex; align-items:center; gap:10px; flex-wrap:wrap;
     margin-bottom:9px;
   }
   .bro-head h2{
@@ -188,7 +201,10 @@
       <h1 data-zh="三兄弟色票卡" data-en="Brothers' Color Palettes">三兄弟色票卡</h1>
       <p class="intro" data-zh="色碼取自角色設定圖，點一下即可複製。" data-en="Sampled from the character sheets. Click a swatch to copy its hex code.">色碼取自角色設定圖，點一下即可複製。</p>
     </div>
-    <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+    <div class="head-actions">
+      <button class="lang-btn" id="langBtn" type="button" aria-label="Switch language">EN</button>
+      <button class="dl-btn" type="button" data-dl="all"><svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-zh="下載全部色票" data-en="Download all">下載全部色票</span></button>
+    </div>
   </header>
 
   <!-- Silvano -->
@@ -196,6 +212,7 @@
     <div class="bro-head">
       <h2 id="h-silvano">Silvano</h2>
       <span class="tag" data-zh="大哥 · 沙" data-en="Eldest · Sand">大哥 · 沙</span>
+      <button class="dl-btn" type="button" data-dl="silvano"><svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-zh="下載色票圖" data-en="Download palette">下載色票圖</span></button>
     </div>
     <div class="grid grid-5" id="grid-silvano"></div>
   </section>
@@ -205,6 +222,7 @@
     <div class="bro-head">
       <h2 id="h-erivan">Erivan</h2>
       <span class="tag" data-zh="二哥 · 木偶" data-en="Middle · Puppet">二哥 · 木偶</span>
+      <button class="dl-btn" type="button" data-dl="erivan"><svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-zh="下載色票圖" data-en="Download palette">下載色票圖</span></button>
     </div>
     <div class="grid grid-6" id="grid-erivan"></div>
   </section>
@@ -214,6 +232,7 @@
     <div class="bro-head">
       <h2 id="h-calico">Calico</h2>
       <span class="tag" data-zh="小弟 · 羽蛾" data-en="Youngest · Moth">小弟 · 羽蛾</span>
+      <button class="dl-btn" type="button" data-dl="calico"><svg class="dl-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 21h16"/></svg><span data-zh="下載色票圖" data-en="Download palette">下載色票圖</span></button>
     </div>
     <div class="grid grid-6" id="grid-calico"></div>
   </section>
@@ -339,6 +358,158 @@
   buildGrid("grid-silvano", DATA.silvano);
   buildGrid("grid-erivan", DATA.erivan);
   buildGrid("grid-calico", DATA.calico);
+
+  /* ---- palette PNG export (canvas, no external libs) ---- */
+  var BROTHERS = [
+    { key:"silvano", name:"Silvano", zhTag:"大哥 · 沙", enTag:"Eldest · Sand", file:"merzades-silvano-palette.png" },
+    { key:"erivan",  name:"Erivan",  zhTag:"二哥 · 木偶", enTag:"Middle · Puppet", file:"merzades-erivan-palette.png" },
+    { key:"calico",  name:"Calico",  zhTag:"小弟 · 羽蛾", enTag:"Youngest · Moth", file:"merzades-calico-palette.png" }
+  ];
+  function brotherByKey(key){
+    for (var i = 0; i < BROTHERS.length; i++) if (BROTHERS[i].key === key) return BROTHERS[i];
+    return null;
+  }
+
+  function rr(ctx, x, y, w, h, r){
+    r = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  var SERIF = '"Noto Serif TC","Songti TC","PMingLiU",Georgia,serif';
+  var SANS = '"PingFang TC","PingFang SC","Microsoft JhengHei",system-ui,sans-serif';
+  var MONO = 'ui-monospace,"SF Mono",Menlo,Consolas,monospace';
+
+  function renderPalette(title, subtitle, sections){
+    var W = 1200, pad = 64, cw = W - pad * 2, rowH = 92, rowGap = 16;
+    var h = pad + 60 + (subtitle ? 46 : 0) + 26;
+    sections.forEach(function(sec, i){
+      if (sec.heading) h += 52;
+      h += sec.items.length * rowH + (sec.items.length - 1) * rowGap;
+      if (i < sections.length - 1) h += 46;
+    });
+    h += 44 + 30 + 54;
+
+    var canvas = document.createElement("canvas");
+    canvas.width = W; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, W, h);
+
+    var y = pad;
+    ctx.fillStyle = "#1e4d3a";
+    ctx.font = "700 48px " + SERIF;
+    ctx.fillText(title, pad, y + 38);
+    y += 60;
+    if (subtitle) {
+      ctx.fillStyle = "#7d7163";
+      ctx.font = "26px " + SANS;
+      ctx.fillText(subtitle, pad, y + 28);
+      y += 46;
+    }
+    y += 26;
+
+    sections.forEach(function(sec, si){
+      if (sec.heading) {
+        ctx.fillStyle = "#1e4d3a";
+        ctx.font = "700 36px " + SERIF;
+        ctx.fillText(sec.heading, pad, y + 30);
+        var hw = ctx.measureText(sec.heading).width;
+        ctx.fillStyle = "#7d7163";
+        ctx.font = "24px " + SANS;
+        ctx.fillText(sec.tag, pad + hw + 18, y + 30);
+        y += 52;
+      }
+      sec.items.forEach(function(item){
+        rr(ctx, pad, y, cw, rowH, 18);
+        ctx.fillStyle = item.hex;
+        ctx.fill();
+        ctx.lineWidth = 2;
+        ctx.strokeStyle = "rgba(0,0,0,0.14)";
+        ctx.stroke();
+        ctx.fillStyle = textOn(item.hex);
+        ctx.font = "600 29px " + SANS;
+        ctx.fillText(lang === "en" ? item.en : item.zh, pad + 30, y + rowH / 2 + 11);
+        ctx.font = "700 29px " + MONO;
+        var hexW = ctx.measureText(item.hex).width;
+        ctx.fillText(item.hex, pad + cw - 30 - hexW, y + rowH / 2 + 11);
+        y += rowH + rowGap;
+      });
+      y -= rowGap;
+      if (si < sections.length - 1) y += 46;
+    });
+
+    y += 44;
+    ctx.fillStyle = "#7d7163";
+    ctx.font = "22px " + SERIF;
+    var foot = "Merzades Character Archive";
+    ctx.fillText(foot, (W - ctx.measureText(foot).width) / 2, y + 24);
+    return canvas;
+  }
+
+  function saveCanvas(canvas, filename){
+    function fallback(){
+      try {
+        var url = canvas.toDataURL("image/png");
+        var w = window.open(url, "_blank");
+        if (w) showToast(lang === "en" ? "Palette opened in a new tab — save it from there" : "色票圖已在新分頁開啟，請從該處儲存", true);
+        else showToast(lang === "en" ? "Could not open the image" : "無法開啟圖片", true);
+      } catch(e){
+        showToast(lang === "en" ? "Could not create the image" : "無法產生圖片", true);
+      }
+    }
+    if (canvas.toBlob) {
+      canvas.toBlob(function(blob){
+        if (!blob) { fallback(); return; }
+        try {
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          a.href = url;
+          a.download = filename;
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function(){ URL.revokeObjectURL(url); }, 5000);
+          showToast(lang === "en" ? "Palette image downloaded" : "色票圖已下載", true);
+        } catch(e){ fallback(); }
+      }, "image/png");
+    } else {
+      fallback();
+    }
+  }
+
+  function downloadOne(key){
+    var b = brotherByKey(key);
+    if (!b) return;
+    var canvas = renderPalette(b.name, lang === "en" ? b.enTag : b.zhTag,
+      [{ heading: null, tag: "", items: DATA[key] }]);
+    saveCanvas(canvas, b.file);
+  }
+
+  function downloadAll(){
+    var sections = BROTHERS.map(function(b){
+      return { heading: b.name, tag: lang === "en" ? b.enTag : b.zhTag, items: DATA[b.key] };
+    });
+    var canvas = renderPalette(
+      lang === "en" ? "Brothers' Color Palettes" : "三兄弟色票卡",
+      lang === "en" ? "Sampled from the character sheets" : "色碼取自角色設定圖",
+      sections);
+    saveCanvas(canvas, "merzades-palettes.png");
+  }
+
+  var dlBtns = document.querySelectorAll("[data-dl]");
+  for (var d = 0; d < dlBtns.length; d++) {
+    dlBtns[d].addEventListener("click", function(){
+      var k = this.getAttribute("data-dl");
+      if (k === "all") downloadAll(); else downloadOne(k);
+    });
+  }
 
   var langBtn = document.getElementById("langBtn");
 
