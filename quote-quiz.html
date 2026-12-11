@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>誰說的？ — Merzades 台詞猜謎</title>
+    <style>
+      button { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root {
+        --bg: #f6f2ec;
+        --card: #ffffff;
+        --border: #b08968;
+        --border-soft: #d9c7b0;
+        --heading: #1e4d33;
+        --text: #2e2620;
+        --muted: #7a6a5c;
+        --btn-bg: #fdfbf8;
+        --btn-border: #cbb59a;
+        --btn-hover: #f3ece1;
+        --correct-bg: #e3f0e6;
+        --correct-border: #2e7d4f;
+        --correct-text: #1e4d33;
+        --wrong-bg: #fbeae6;
+        --wrong-border: #b5503c;
+        --wrong-text: #8c3226;
+        --track: #eadfd0;
+        --fill: #1e4d33;
+        --primary-bg: #1e4d33;
+        --primary-text: #ffffff;
+        --feedback-bg: #f7f1e7;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141a16;
+          --card: #1f2822;
+          --border: #8a6d4f;
+          --border-soft: #4a4238;
+          --heading: #a9d3b4;
+          --text: #ece5d8;
+          --muted: #a99e8e;
+          --btn-bg: #263029;
+          --btn-border: #5c5041;
+          --btn-hover: #2f3d33;
+          --correct-bg: #23402e;
+          --correct-border: #5cb87f;
+          --correct-text: #b9e4c6;
+          --wrong-bg: #472a24;
+          --wrong-border: #d07a63;
+          --wrong-text: #f2b8a8;
+          --track: #3a332a;
+          --fill: #a9d3b4;
+          --primary-bg: #a9d3b4;
+          --primary-text: #16211a;
+          --feedback-bg: #2a2f26;
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "PingFang TC", "Microsoft JhengHei", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      .wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 16px 14px 20px;
+      }
+      .card {
+        background: var(--card);
+        border: 1.5px solid var(--border);
+        border-radius: 24px;
+        padding: 26px 30px 28px;
+        position: relative;
+      }
+      .toprow {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+      h1 {
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+        color: var(--heading);
+        font-size: 1.9rem;
+        line-height: 1.15;
+        margin: 0;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+      .lang-btn {
+        flex: none;
+        min-height: 36px;
+        min-width: 64px;
+        padding: 7px 14px;
+        border-radius: 999px;
+        border: 1px solid var(--border);
+        background: transparent;
+        color: var(--heading);
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .lang-btn:hover { background: var(--btn-hover); }
+      .lang-btn:focus-visible, .answer-btn:focus-visible, .primary-btn:focus-visible {
+        outline: 2px solid var(--heading);
+        outline-offset: 2px;
+      }
+      .intro {
+        margin: 8px 0 0;
+        color: var(--muted);
+        font-size: 0.98rem;
+        line-height: 1.5;
+      }
+      .meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+        margin-top: 20px;
+        font-size: 0.88rem;
+        color: var(--muted);
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+      .progress-track {
+        height: 6px;
+        border-radius: 999px;
+        background: var(--track);
+        margin-top: 8px;
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        background: var(--fill);
+        border-radius: 999px;
+        width: 0%;
+        transition: width 0.35s ease;
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .progress-fill { transition: none; }
+      }
+      .quote-box {
+        margin-top: 22px;
+        padding: 22px 18px 20px;
+        border-top: 1px solid var(--border-soft);
+        border-bottom: 1px solid var(--border-soft);
+        text-align: center;
+      }
+      .quote-text {
+        font-family: "Noto Serif TC", "Songti TC", "PMingLiU", Georgia, serif;
+        font-size: 1.45rem;
+        line-height: 1.55;
+        font-weight: 600;
+        color: var(--text);
+        margin: 0;
+        min-height: 3.4em;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .answers {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-top: 20px;
+      }
+      .answer-btn {
+        min-height: 68px;
+        padding: 12px 10px 10px;
+        border-radius: 16px;
+        border: 1.5px solid var(--btn-border);
+        background: var(--btn-bg);
+        color: var(--text);
+        cursor: pointer;
+        text-align: center;
+        transition: background 0.15s ease, border-color 0.15s ease;
+      }
+      .answer-btn:hover:not(:disabled) { background: var(--btn-hover); }
+      .answer-btn:disabled { cursor: default; opacity: 1; }
+      .answer-name {
+        display: block;
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-size: 1.18rem;
+        font-weight: 700;
+        line-height: 1.2;
+        color: var(--heading);
+      }
+      .answer-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 0.82rem;
+        color: var(--muted);
+        letter-spacing: 0.06em;
+      }
+      .answer-btn.is-correct {
+        background: var(--correct-bg);
+        border-color: var(--correct-border);
+      }
+      .answer-btn.is-correct .answer-name { color: var(--correct-text); }
+      .answer-btn.is-wrong {
+        background: var(--wrong-bg);
+        border-color: var(--wrong-border);
+      }
+      .answer-btn.is-wrong .answer-name { color: var(--wrong-text); }
+      .answer-btn.is-dim { opacity: 0.55; }
+
+      .feedback {
+        display: none;
+        margin-top: 18px;
+        background: var(--feedback-bg);
+        border-radius: 14px;
+        padding: 14px 16px;
+      }
+      .feedback.show { display: block; }
+      .feedback-result {
+        font-weight: 700;
+        font-size: 0.95rem;
+        margin: 0 0 4px;
+      }
+      .feedback-result.ok { color: var(--correct-text); }
+      .feedback-result.no { color: var(--wrong-text); }
+      @media (prefers-color-scheme: dark) {
+        .feedback-result.ok { color: #8fd6a4; }
+        .feedback-result.no { color: #f0a08c; }
+      }
+      .feedback-exp {
+        margin: 0;
+        font-size: 0.95rem;
+        line-height: 1.55;
+      }
+      .next-row {
+        display: none;
+        margin-top: 16px;
+        text-align: right;
+      }
+      .next-row.show { display: block; }
+      .primary-btn {
+        min-height: 44px;
+        padding: 10px 26px;
+        border-radius: 999px;
+        border: none;
+        background: var(--primary-bg);
+        color: var(--primary-text);
+        font-size: 0.98rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: inherit;
+      }
+      .primary-btn:hover { opacity: 0.92; }
+
+      .final { display: none; text-align: center; padding: 12px 0 4px; }
+      .final.show { display: block; }
+      .final-score-label {
+        color: var(--muted);
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        margin: 0;
+      }
+      .final-score {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        color: var(--heading);
+        font-size: 3rem;
+        font-weight: 700;
+        line-height: 1.1;
+        margin: 6px 0 2px;
+      }
+      .final-score small { font-size: 1.4rem; color: var(--muted); }
+      .final-verdict {
+        font-family: "Noto Serif TC", "Songti TC", Georgia, serif;
+        font-size: 1.2rem;
+        line-height: 1.5;
+        margin: 10px auto 22px;
+        max-width: 480px;
+      }
+      .quiz-area.hide, .meta.hide, .progress-track.hide { display: none; }
+
+      @media (max-width: 560px) {
+        .wrap { padding: 10px 10px 16px; }
+        .card { padding: 20px 18px 22px; border-radius: 24px; }
+        h1 { font-size: 1.55rem; }
+        .quote-box { padding: 16px 8px 14px; margin-top: 16px; }
+        .quote-text { font-size: 1.22rem; min-height: 3.2em; }
+        .answers { grid-template-columns: 1fr; gap: 10px; margin-top: 16px; }
+        .answer-btn { min-height: 56px; padding: 9px 10px 8px; display: flex; align-items: baseline; justify-content: center; gap: 8px; }
+        .answer-name { font-size: 1.08rem; }
+        .answer-sub { margin-top: 0; }
+        .next-row { text-align: center; }
+        .primary-btn { width: 100%; }
+        .final-score { font-size: 2.5rem; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <main class="card">
+        <div class="toprow">
+          <h1 id="title">誰說的？</h1>
+          <button type="button" class="lang-btn" id="langBtn" aria-label="Switch language">EN</button>
+        </div>
+        <p class="intro" id="intro">下面這句話，是三兄弟裡誰說的？</p>
+
+        <div class="meta" id="metaRow">
+          <span id="progressText">第 1 / 12 題</span>
+          <span id="scoreText">得分：0</span>
+        </div>
+        <div class="progress-track" id="progressTrack"><div class="progress-fill" id="progressFill"></div></div>
+
+        <section class="quiz-area" id="quizArea">
+          <div class="quote-box">
+            <p class="quote-text" id="quoteText"></p>
+          </div>
+
+          <div class="answers" id="answers">
+            <button type="button" class="answer-btn" data-idx="0">
+              <span class="answer-name">Silvano</span>
+              <span class="answer-sub" data-sub="0">大哥</span>
+            </button>
+            <button type="button" class="answer-btn" data-idx="1">
+              <span class="answer-name">Erivan</span>
+              <span class="answer-sub" data-sub="1">二哥</span>
+            </button>
+            <button type="button" class="answer-btn" data-idx="2">
+              <span class="answer-name">Calico</span>
+              <span class="answer-sub" data-sub="2">小弟</span>
+            </button>
+          </div>
+
+          <div class="feedback" id="feedback" aria-live="polite">
+            <p class="feedback-result" id="feedbackResult"></p>
+            <p class="feedback-exp" id="feedbackExp"></p>
+          </div>
+
+          <div class="next-row" id="nextRow">
+            <button type="button" class="primary-btn" id="nextBtn">下一題</button>
+          </div>
+        </section>
+
+        <section class="final" id="finalArea">
+          <p class="final-score-label" id="finalLabel">你的得分</p>
+          <p class="final-score"><span id="finalScore">0</span> <small>/ 12</small></p>
+          <p class="final-verdict" id="finalVerdict"></p>
+          <button type="button" class="primary-btn" id="replayBtn">再玩一次</button>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      (function () {
+        var QUESTIONS = [
+          { qZh: "「……嗯，先坐下吧。茶還熱著，不急。」", qEn: "\u201C...Mm, sit down first. The tea is still warm. No rush.\u201D", a: 0, eZh: "大哥的節奏永遠慢半拍，先讓人坐下再說。", eEn: "The eldest always slows everything down, seating first." },
+          { qZh: "「講重點。你剛才那三分鐘的鋪陳，沒有一句是必要的。」", qEn: "\u201CGet to the point. None of that three-minute preamble was necessary.\u201D", a: 1, eZh: "二哥怕吵又重效率，鋪陳是他的天敵。", eEn: "He hates noise and wasted words." },
+          { qZh: "「輸了就是輸了，再來一局！這次我絕對贏回來！」", qEn: "\u201CA loss is a loss\u2014rematch! This time I'm winning it back!\u201D", a: 2, eZh: "小弟的好勝心不允許他停在輸的那一局。", eEn: "His competitiveness never lets a loss stand." },
+          { qZh: "「……我剛剛，好像在想什麼。算了，先吃飯吧。」", qEn: "\u201C...I was just thinking about something. Never mind\u2014let's eat first.\u201D", a: 0, eZh: "想一半就放棄，大哥的日常。", eEn: "Giving up mid-thought is his daily routine." },
+          { qZh: "「……算了。拿過來，我幫你收。」", qEn: "\u201C...Fine. Give it here, I'll put it away for you.\u201D", a: 1, eZh: "嘴上嫌棄，手已經在收拾了。", eEn: "Complaining while already cleaning up." },
+          { qZh: "「蛤？你剛剛說我什麼？有種再說一次！」", qEn: "\u201CHuh? What did you just say about me? Say it again, I dare you!\u201D", a: 2, eZh: "一點就著，但通常只對外人。", eEn: "Quick to ignite\u2014mostly at outsiders." },
+          { qZh: "「沒關係。慢慢來，我在這裡。」", qEn: "\u201CIt's all right. Take your time. I'm here.\u201D", a: 0, eZh: "家人面前的大哥，穩得像一座沙丘。", eEn: "With family, he's steady as a dune." },
+          { qZh: "「我沒有生氣。只是你的邏輯，從第三句開始就不存在了。」", qEn: "\u201CI'm not angry. Your logic simply stopped existing after the third sentence.\u201D", a: 1, eZh: "禮貌、冷靜、刀刀見骨。", eEn: "Polite, calm, and surgically blunt." },
+          { qZh: "「欸欸欸，你看你看！我剛剛那球超帥的對不對！」", qEn: "\u201CHey hey hey, look! That shot was amazing, right?!\u201D", a: 2, eZh: "打出好球一定要有人看見。", eEn: "A great shot needs witnesses." },
+          { qZh: "「……扇貝。要清蒸的。」", qEn: "\u201C...Scallops. Steamed, please.\u201D", a: 0, eZh: "講到喜歡吃的，大哥的句子會變得非常短。", eEn: "His sentences shrink around favorite food." },
+          { qZh: "「蜂蜜蛋糕還有嗎？……沒有的話，算了。」", qEn: "\u201CIs there any honey cake left? ...If not, never mind.\u201D", a: 1, eZh: "想吃又不好意思明說，是二哥的日常。", eEn: "Wanting it but not quite asking is his daily routine." },
+          { qZh: "「甜的歸甜的，鹹的就該是鹹的！這是原則！」", qEn: "\u201CSweet should be sweet and salty should be salty! It's a principle!\u201D", a: 2, eZh: "小弟對味道意外地講究。", eEn: "Surprisingly strict about how food should taste." }
+        ];
+
+        var NAMES = ["Silvano", "Erivan", "Calico"];
+        var STR = {
+          zh: {
+            title: "誰說的？",
+            intro: "下面這句話，是三兄弟裡誰說的？",
+            subs: ["大哥", "二哥", "小弟"],
+            progress: function (x, n) { return "第 " + x + " / " + n + " 題"; },
+            score: function (s) { return "得分：" + s; },
+            correct: "答對了",
+            wrong: function (name) { return "答錯了，這句是 " + name + " 說的"; },
+            next: "下一題",
+            seeResult: "看結果",
+            finalLabel: "你的得分",
+            replay: "再玩一次",
+            toggleLabel: "EN",
+            verdict: function (s) {
+              if (s === 12) return "全對。你跟他們是真的熟。";
+              if (s >= 9) return "很熟了，只差一點點。";
+              if (s >= 6) return "有點熟，但還會被他們騙。";
+              return "建議先去檔案庫逛一圈再回來。";
+            }
+          },
+          en: {
+            title: "Who Said That?",
+            intro: "Which of the three brothers said this?",
+            subs: ["Eldest", "Middle", "Youngest"],
+            progress: function (x, n) { return "Question " + x + " / " + n; },
+            score: function (s) { return "Score: " + s; },
+            correct: "Correct",
+            wrong: function (name) { return "Not quite — that was " + name + "."; },
+            next: "Next",
+            seeResult: "See Results",
+            finalLabel: "Your Score",
+            replay: "Play Again",
+            toggleLabel: "中文",
+            verdict: function (s) {
+              if (s === 12) return "Perfect score. You truly know them.";
+              if (s >= 9) return "Very close\u2014you know them well.";
+              if (s >= 6) return "Somewhat familiar, but they can still fool you.";
+              return "Visit the Character Archive and try again.";
+            }
+          }
+        };
+
+        function detectLang() {
+          try {
+            var params = new URLSearchParams(window.location.search);
+            var q = params.get("lang");
+            if (q === "en" || q === "zh") return q;
+          } catch (e) {}
+          try {
+            var saved = window.localStorage.getItem("merzades-quiz-lang");
+            if (saved === "en" || saved === "zh") return saved;
+          } catch (e) {}
+          return "zh";
+        }
+
+        var lang = detectLang();
+        var order = [];
+        var current = 0;
+        var score = 0;
+        var answered = false;
+        var lastPick = -1;
+
+        var el = {
+          title: document.getElementById("title"),
+          intro: document.getElementById("intro"),
+          langBtn: document.getElementById("langBtn"),
+          progressText: document.getElementById("progressText"),
+          scoreText: document.getElementById("scoreText"),
+          progressFill: document.getElementById("progressFill"),
+          progressTrack: document.getElementById("progressTrack"),
+          metaRow: document.getElementById("metaRow"),
+          quoteText: document.getElementById("quoteText"),
+          feedback: document.getElementById("feedback"),
+          feedbackResult: document.getElementById("feedbackResult"),
+          feedbackExp: document.getElementById("feedbackExp"),
+          nextRow: document.getElementById("nextRow"),
+          nextBtn: document.getElementById("nextBtn"),
+          quizArea: document.getElementById("quizArea"),
+          finalArea: document.getElementById("finalArea"),
+          finalLabel: document.getElementById("finalLabel"),
+          finalScore: document.getElementById("finalScore"),
+          finalVerdict: document.getElementById("finalVerdict"),
+          replayBtn: document.getElementById("replayBtn"),
+          answerBtns: Array.prototype.slice.call(document.querySelectorAll(".answer-btn")),
+          subEls: Array.prototype.slice.call(document.querySelectorAll("[data-sub]"))
+        };
+
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var t = a[i]; a[i] = a[j]; a[j] = t;
+          }
+          return a;
+        }
+
+        function t() { return STR[lang]; }
+
+        function applyStaticText() {
+          document.documentElement.lang = lang === "zh" ? "zh-Hant" : "en";
+          el.title.textContent = t().title;
+          el.intro.textContent = t().intro;
+          el.langBtn.textContent = t().toggleLabel;
+          el.finalLabel.textContent = t().finalLabel;
+          el.replayBtn.textContent = t().replay;
+          for (var i = 0; i < el.subEls.length; i++) {
+            el.subEls[i].textContent = t().subs[i];
+          }
+        }
+
+        function renderQuestion() {
+          var q = QUESTIONS[order[current]];
+          answered = false;
+          lastPick = -1;
+          el.progressText.textContent = t().progress(current + 1, QUESTIONS.length);
+          el.scoreText.textContent = t().score(score);
+          el.progressFill.style.width = (current / QUESTIONS.length * 100) + "%";
+          el.quoteText.textContent = lang === "zh" ? q.qZh : q.qEn;
+          el.feedback.className = "feedback";
+          el.nextRow.className = "next-row";
+          el.nextBtn.textContent = current === QUESTIONS.length - 1 ? t().seeResult : t().next;
+          el.answerBtns.forEach(function (btn) {
+            btn.disabled = false;
+            btn.classList.remove("is-correct", "is-wrong", "is-dim");
+          });
+        }
+
+        function renderFeedback() {
+          if (!answered) return;
+          var q = QUESTIONS[order[current]];
+          var isRight = lastPick === q.a;
+          el.feedbackResult.textContent = isRight ? t().correct : t().wrong(NAMES[q.a]);
+          el.feedbackResult.className = "feedback-result " + (isRight ? "ok" : "no");
+          el.feedbackExp.textContent = lang === "zh" ? q.eZh : q.eEn;
+          el.nextBtn.textContent = current === QUESTIONS.length - 1 ? t().seeResult : t().next;
+          el.scoreText.textContent = t().score(score);
+        }
+
+        function onAnswer(idx) {
+          if (answered) return;
+          answered = true;
+          lastPick = idx;
+          var q = QUESTIONS[order[current]];
+          var isRight = idx === q.a;
+          if (isRight) score++;
+          el.answerBtns.forEach(function (btn, i) {
+            btn.disabled = true;
+            if (i === q.a) btn.classList.add("is-correct");
+            else if (i === idx) btn.classList.add("is-wrong");
+            else btn.classList.add("is-dim");
+          });
+          el.progressFill.style.width = ((current + 1) / QUESTIONS.length * 100) + "%";
+          el.feedback.className = "feedback show";
+          el.nextRow.className = "next-row show";
+          renderFeedback();
+          el.nextBtn.focus();
+        }
+
+        function showFinal() {
+          el.quizArea.classList.add("hide");
+          el.metaRow.classList.add("hide");
+          el.progressTrack.classList.add("hide");
+          el.finalArea.classList.add("show");
+          el.finalScore.textContent = score;
+          el.finalVerdict.textContent = t().verdict(score);
+          el.replayBtn.focus();
+        }
+
+        function startGame() {
+          order = shuffle(QUESTIONS.map(function (_, i) { return i; }));
+          current = 0;
+          score = 0;
+          el.quizArea.classList.remove("hide");
+          el.metaRow.classList.remove("hide");
+          el.progressTrack.classList.remove("hide");
+          el.finalArea.classList.remove("show");
+          renderQuestion();
+        }
+
+        el.answerBtns.forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            onAnswer(parseInt(btn.getAttribute("data-idx"), 10));
+          });
+        });
+
+        el.nextBtn.addEventListener("click", function () {
+          if (current >= QUESTIONS.length - 1) {
+            showFinal();
+          } else {
+            current++;
+            renderQuestion();
+          }
+        });
+
+        el.replayBtn.addEventListener("click", startGame);
+
+        el.langBtn.addEventListener("click", function () {
+          lang = lang === "zh" ? "en" : "zh";
+          try { window.localStorage.setItem("merzades-quiz-lang", lang); } catch (e) {}
+          applyStaticText();
+          if (el.finalArea.classList.contains("show")) {
+            el.finalScore.textContent = score;
+            el.finalVerdict.textContent = t().verdict(score);
+          } else {
+            var q = QUESTIONS[order[current]];
+            el.progressText.textContent = t().progress(current + 1, QUESTIONS.length);
+            el.scoreText.textContent = t().score(score);
+            el.quoteText.textContent = lang === "zh" ? q.qZh : q.qEn;
+            el.nextBtn.textContent = current === QUESTIONS.length - 1 ? t().seeResult : t().next;
+            renderFeedback();
+          }
+        });
+
+        applyStaticText();
+        startGame();
+      })();
+    </script>
+  </body>
+</html>
