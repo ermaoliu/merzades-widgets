@@ -1,0 +1,675 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Merzades 檔案庫入口</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@400;500;600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+
+      :root{
+        --bg:#ffffff;
+        --bg-soft:#f3f6f3;
+        --panel:#ffffff;
+        --ink:#17352c;
+        --ink-deep:#0f2a22;
+        --muted:#5c7268;
+        --line:#d9e4dc;
+        --green:#1d4d3d;
+        --green-bright:#2c6e57;
+        --sand:#b98a2f;
+        --sand-soft:#f7efdc;
+        --wood:#7a5c8f;
+        --wood-soft:#f1eaf6;
+        --moth:#2e7d8c;
+        --moth-soft:#e6f3f5;
+        --shadow:0 10px 30px rgba(23,53,44,.08);
+        --radius:20px;
+      }
+      @media (prefers-color-scheme: dark){
+        :root:not([data-theme="light"]){
+          --bg:#0d1713;
+          --bg-soft:#122019;
+          --panel:#14231c;
+          --ink:#dcebe2;
+          --ink-deep:#f0f7f2;
+          --muted:#93aa9d;
+          --line:#26402f;
+          --green:#7fc7a8;
+          --green-bright:#9adbbd;
+          --sand:#d9b264;
+          --sand-soft:#2a2415;
+          --wood:#c0a3dd;
+          --wood-soft:#241b31;
+          --moth:#7cc3d1;
+          --moth-soft:#142a30;
+          --shadow:0 10px 30px rgba(0,0,0,.35);
+        }
+      }
+      :root[data-theme="dark"]{
+        --bg:#0d1713;
+        --bg-soft:#122019;
+        --panel:#14231c;
+        --ink:#dcebe2;
+        --ink-deep:#f0f7f2;
+        --muted:#93aa9d;
+        --line:#26402f;
+        --green:#7fc7a8;
+        --green-bright:#9adbbd;
+        --sand:#d9b264;
+        --sand-soft:#2a2415;
+        --wood:#c0a3dd;
+        --wood-soft:#241b31;
+        --moth:#7cc3d1;
+        --moth-soft:#142a30;
+        --shadow:0 10px 30px rgba(0,0,0,.35);
+      }
+      *{ box-sizing:border-box; }
+      html{ scroll-behavior:smooth; }
+      body{
+        margin:0;
+        background:var(--bg);
+        color:var(--ink);
+        font-family:"Noto Serif TC","Songti TC",serif;
+        line-height:1.75;
+        -webkit-font-smoothing:antialiased;
+      }
+      .latin{ font-family:"Cormorant Garamond","Noto Serif TC",serif; letter-spacing:.14em; }
+      a{ color:inherit; }
+      .wrap{ max-width:1020px; margin:0 auto; padding:0 20px 64px; }
+
+      /* ---------- top bar ---------- */
+      .topbar{
+        display:flex; align-items:center; justify-content:space-between;
+        gap:10px 12px; padding:18px 0 6px; flex-wrap:wrap;
+      }
+      .topbar .controls{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+      @media (max-width:480px){
+        .topbar .mark{ font-size:.82rem; letter-spacing:.18em; }
+        .lang-toggle button{ padding:8px 12px; min-width:46px; }
+      }
+      .topbar .mark{ font-size:.95rem; font-weight:700; letter-spacing:.28em; color:var(--green); }
+      .lang-toggle{
+        display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden;
+        background:var(--panel);
+      }
+      .lang-toggle button{
+        border:0; background:transparent; color:var(--muted); cursor:pointer;
+        font-family:inherit; font-size:.85rem; font-weight:600;
+        padding:8px 16px; min-height:38px; min-width:52px;
+      }
+      .lang-toggle button[aria-pressed="true"]{ background:var(--green); color:#fff; }
+      @media (prefers-color-scheme: dark){
+        :root:not([data-theme="light"]) .lang-toggle button[aria-pressed="true"]{ color:#0d1713; }
+      }
+      :root[data-theme="dark"] .lang-toggle button[aria-pressed="true"]{ color:#0d1713; }
+      /* ---------- floating dock (bottom-right) ---------- */
+      .fab-dock{
+        position:fixed; right:16px; z-index:50;
+        bottom:calc(14px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        display:flex; align-items:stretch; gap:2px;
+        background:var(--panel); border:1px solid var(--line);
+        border-radius:16px; box-shadow:0 12px 32px rgba(23,53,44,.18);
+        padding:4px; overflow:hidden;
+      }
+      @media (prefers-color-scheme: dark){
+        :root:not([data-theme="light"]) .fab-dock{ box-shadow:0 12px 32px rgba(0,0,0,.5); }
+      }
+      :root[data-theme="dark"] .fab-dock{ box-shadow:0 12px 32px rgba(0,0,0,.5); }
+      .fab-dock button{
+        border:0; background:transparent; color:var(--green); cursor:pointer;
+        font-family:inherit; font-size:.85rem; font-weight:700; letter-spacing:.08em;
+        padding:8px 14px; min-height:40px; border-radius:12px; white-space:nowrap;
+      }
+      .fab-dock button:hover{ background:var(--bg-soft); }
+      .fab-dock .fab-sep{ width:1px; background:var(--line); margin:6px 0; }
+
+      /* ---------- hero ---------- */
+      .hero{
+        text-align:center;
+        padding:44px 24px 40px;
+        background:var(--bg-soft);
+        border:1px solid var(--line);
+        border-radius:28px;
+        margin-top:14px;
+        position:relative;
+        overflow:hidden;
+      }
+      .hero::before,.hero::after{
+        content:""; position:absolute; border-radius:50%;
+        border:1px solid var(--line);
+      }
+      .hero::before{ width:340px; height:340px; top:-190px; left:-120px; }
+      .hero::after{ width:340px; height:340px; bottom:-210px; right:-110px; }
+      .hero .over{ font-size:.8rem; letter-spacing:.42em; color:var(--green-bright); font-weight:600; }
+      .hero h1{
+        margin:14px 0 6px; font-size:clamp(2.3rem,7vw,3.6rem); font-weight:900;
+        color:var(--ink-deep); letter-spacing:.06em; line-height:1.25;
+      }
+      .hero .slogan{ font-size:clamp(1.05rem,3.4vw,1.35rem); color:var(--green); font-weight:600; letter-spacing:.12em; margin:8px 0 0; }
+      .hero .intro{ max-width:620px; margin:18px auto 0; color:var(--muted); font-size:.98rem; }
+      .hero .rule{ width:56px; height:2px; background:var(--green); margin:24px auto 0; border-radius:2px; opacity:.65; }
+      .hero-stats{
+        display:flex; justify-content:center; gap:0; flex-wrap:wrap; margin-top:26px;
+      }
+      .hero-stats .stat{ padding:4px 26px; border-left:1px solid var(--line); }
+      .hero-stats .stat:first-child{ border-left:0; }
+      .hero-stats .num{ font-size:1.5rem; font-weight:900; color:var(--ink-deep); line-height:1.2; }
+      .hero-stats .lbl{ font-size:.8rem; color:var(--muted); letter-spacing:.14em; }
+      @media (max-width:560px){
+        .hero-stats .stat{ padding:4px 16px; }
+      }
+
+      /* ---------- live clock strip ---------- */
+      .now-strip{
+        margin-top:18px; background:var(--panel); border:1px solid var(--line);
+        border-radius:var(--radius); box-shadow:var(--shadow);
+        padding:20px 24px;
+        display:flex; flex-wrap:wrap; align-items:center; gap:18px 28px;
+      }
+      .now-clock{ min-width:150px; }
+      .now-clock .time{ font-size:2rem; font-weight:900; color:var(--ink-deep); line-height:1.1; font-variant-numeric:tabular-nums; }
+      .now-clock .date{ font-size:.85rem; color:var(--muted); letter-spacing:.08em; }
+      .now-statuses{ flex:1; min-width:240px; display:grid; gap:6px; }
+      .now-statuses .row{ display:flex; gap:10px; align-items:baseline; font-size:.93rem; }
+      .now-statuses .who{ font-weight:700; min-width:64px; }
+      .now-statuses .what{ color:var(--muted); }
+      .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:2px; vertical-align:2px; }
+      .dot.sand{ background:var(--sand); } .dot.wood{ background:var(--wood); } .dot.moth{ background:var(--moth); }
+      .now-link{ font-size:.88rem; font-weight:700; color:var(--green); text-decoration:none; border-bottom:1px solid var(--green); padding-bottom:1px; white-space:nowrap; }
+
+      /* ---------- sections ---------- */
+      section{ margin-top:52px; }
+      .sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:6px; flex-wrap:wrap; }
+      .sec-head h2{ margin:0; font-size:clamp(1.45rem,4.5vw,1.9rem); font-weight:900; color:var(--ink-deep); letter-spacing:.05em; }
+      .sec-head .en{ color:var(--green-bright); font-size:.95rem; letter-spacing:.3em; text-transform:uppercase; }
+      .sec-sub{ color:var(--muted); margin:0 0 22px; font-size:.95rem; max-width:640px; }
+
+      /* ---------- brothers ---------- */
+      .brothers{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+      @media (max-width:820px){ .brothers{ grid-template-columns:1fr; } }
+      .bro{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:26px 24px 22px; box-shadow:var(--shadow); display:flex; flex-direction:column;
+      }
+      .bro .role{ font-size:.8rem; letter-spacing:.3em; font-weight:700; }
+      .bro.sand .role{ color:var(--sand); } .bro.wood .role{ color:var(--wood); } .bro.moth .role{ color:var(--moth); }
+      .bro h3{ margin:8px 0 0; font-size:1.9rem; font-weight:900; color:var(--ink-deep); letter-spacing:.04em; line-height:1.2; }
+      .bro .en-name{ font-size:1rem; color:var(--muted); letter-spacing:.22em; margin-top:2px; }
+      .bro .one{ margin:14px 0 0; font-weight:600; color:var(--ink); font-size:1rem; }
+      .bro .facts{ margin:16px 0 0; padding:14px 0 0; border-top:1px solid var(--line); list-style:none; display:grid; gap:9px; }
+      .bro .facts li{ font-size:.9rem; color:var(--muted); padding-left:16px; position:relative; }
+      .bro .facts li::before{ content:""; position:absolute; left:0; top:.62em; width:6px; height:6px; border-radius:50%; }
+      .bro.sand .facts li::before{ background:var(--sand); }
+      .bro.wood .facts li::before{ background:var(--wood); }
+      .bro.moth .facts li::before{ background:var(--moth); }
+      .bro .meta{ margin-top:auto; padding-top:18px; display:flex; gap:8px; flex-wrap:wrap; }
+      .chip{
+        font-size:.8rem; padding:5px 12px; border-radius:999px; font-weight:600; letter-spacing:.05em;
+      }
+      .bro.sand .chip{ background:var(--sand-soft); color:var(--sand); }
+      .bro.wood .chip{ background:var(--wood-soft); color:var(--wood); }
+      .bro.moth .chip{ background:var(--moth-soft); color:var(--moth); }
+
+      .graph-banner{
+        margin-top:18px; border-radius:var(--radius); border:1px solid var(--line);
+        background:linear-gradient(120deg,var(--bg-soft),var(--panel));
+        padding:24px 26px; display:flex; flex-wrap:wrap; gap:14px 24px; align-items:center; justify-content:space-between;
+      }
+      .graph-banner .t{ font-size:1.15rem; font-weight:900; color:var(--ink-deep); }
+      .graph-banner .d{ color:var(--muted); font-size:.93rem; margin-top:4px; max-width:560px; }
+      .btn{
+        display:inline-flex; align-items:center; gap:8px; text-decoration:none;
+        background:var(--green); color:#fff; font-weight:700; font-size:.95rem;
+        padding:12px 22px; border-radius:999px; min-height:46px; border:0; cursor:pointer; font-family:inherit;
+        transition:transform .15s ease, opacity .15s ease;
+      }
+      .btn:hover{ transform:translateY(-1px); opacity:.94; }
+      .btn.ghost{ background:transparent; color:var(--green); border:1.5px solid var(--green); }
+      @media (prefers-color-scheme: dark){
+        :root:not([data-theme="light"]) .btn{ color:#0d1713; }
+        :root:not([data-theme="light"]) .btn.ghost{ color:var(--green); }
+      }
+      :root[data-theme="dark"] .btn{ color:#0d1713; }
+      :root[data-theme="dark"] .btn.ghost{ color:var(--green); }
+
+      /* ---------- widgets ---------- */
+      .widgets{ display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+      @media (max-width:820px){ .widgets{ grid-template-columns:repeat(2,1fr); } }
+      @media (max-width:520px){ .widgets{ grid-template-columns:1fr; } }
+      .widget{
+        display:flex; flex-direction:column; text-decoration:none;
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:22px; box-shadow:var(--shadow); transition:transform .15s ease, border-color .15s ease;
+      }
+      .widget:hover{ transform:translateY(-3px); border-color:var(--green-bright); }
+      .widget .w-tag{ font-size:.75rem; letter-spacing:.28em; color:var(--green-bright); font-weight:700; }
+      .widget h3{ margin:8px 0 6px; font-size:1.2rem; font-weight:900; color:var(--ink-deep); }
+      .widget p{ margin:0; font-size:.9rem; color:var(--muted); flex:1; }
+      .widget .go{ margin-top:16px; font-size:.88rem; font-weight:700; color:var(--green); }
+      .widget .go::after{ content:" →"; }
+
+      /* ---------- tmi draw ---------- */
+      .tmi-box{
+        margin-top:18px; background:var(--panel); border:1px dashed var(--green-bright);
+        border-radius:var(--radius); padding:24px 26px;
+        display:flex; flex-wrap:wrap; gap:16px 26px; align-items:center;
+      }
+      .tmi-box .tmi-text{ flex:1; min-width:240px; }
+      .tmi-box .tmi-label{ font-size:.78rem; letter-spacing:.3em; color:var(--green-bright); font-weight:700; }
+      .tmi-box .tmi-result{ margin-top:6px; font-size:1.02rem; font-weight:600; color:var(--ink-deep); min-height:1.8em; }
+      .tmi-box .tmi-who{ color:var(--muted); font-size:.88rem; font-weight:400; }
+
+      /* ---------- house banner ---------- */
+      .house{
+        border-radius:28px; padding:34px 30px; text-align:center;
+        background:var(--ink-deep); color:#e8f2ec;
+      }
+      @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .house{ background:#1b2f26; border:1px solid var(--line); } }
+      :root[data-theme="dark"] .house{ background:#1b2f26; border:1px solid var(--line); }
+      .house .en{ letter-spacing:.34em; font-size:.8rem; color:#9adbbd; font-weight:600; }
+      .house h2{ margin:10px 0 8px; font-size:clamp(1.5rem,5vw,2.1rem); font-weight:900; letter-spacing:.05em; color:#fff; }
+      .house p{ margin:0 auto; max-width:560px; color:#b9cec2; font-size:.95rem; }
+      .house .btn{ margin-top:22px; background:#e8f2ec; color:#0f2a22; }
+      .house .btn:hover{ opacity:.9; }
+
+      /* ---------- archive / articles ---------- */
+      .archive-grid{ display:grid; grid-template-columns:1.1fr .9fr; gap:18px; }
+      @media (max-width:820px){ .archive-grid{ grid-template-columns:1fr; } }
+      .panel{
+        background:var(--panel); border:1px solid var(--line); border-radius:var(--radius);
+        padding:24px 26px; box-shadow:var(--shadow);
+      }
+      .panel h3{ margin:0 0 6px; font-size:1.15rem; font-weight:900; color:var(--ink-deep); }
+      .panel p{ margin:0; color:var(--muted); font-size:.93rem; }
+      .panel .btn{ margin-top:18px; }
+      .article-list{ list-style:none; margin:6px 0 0; padding:0; display:grid; }
+      .article-list li{
+        padding:13px 2px; border-bottom:1px solid var(--line);
+        display:flex; justify-content:space-between; align-items:baseline; gap:14px;
+      }
+      .article-list li:last-child{ border-bottom:0; }
+      .article-list .ttl{ font-weight:700; font-size:1rem; color:var(--ink); }
+      .article-list .tag{ font-size:.78rem; color:var(--muted); letter-spacing:.16em; white-space:nowrap; }
+      .panel .foot-note{ margin-top:14px; font-size:.86rem; color:var(--muted); }
+      .panel .foot-note a{ color:var(--green); font-weight:700; text-decoration:none; border-bottom:1px solid var(--green); }
+
+      footer{
+        margin-top:56px; text-align:center; color:var(--muted); font-size:.85rem;
+        border-top:1px solid var(--line); padding-top:24px;
+      }
+      footer .f-mark{ letter-spacing:.3em; color:var(--green); font-weight:700; margin-bottom:6px; }
+
+      @media (prefers-reduced-motion: reduce){
+        html{ scroll-behavior:auto; }
+        .widget,.btn{ transition:none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <div class="topbar">
+        <div class="mark latin">MERZADES&nbsp;ARCHIVE</div>
+        <div class="controls">
+          <div class="lang-toggle" role="group" aria-label="Language">
+            <button type="button" id="btn-zh" aria-pressed="true">中文</button>
+            <button type="button" id="btn-en" aria-pressed="false">EN</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HERO -->
+      <header class="hero">
+        <div class="over latin">THE&nbsp;MERZADES&nbsp;BROTHERS</div>
+        <h1 data-zh="Merzades 檔案庫" data-en="The Merzades Archive">Merzades 檔案庫</h1>
+        <p class="slogan" data-zh="三兄弟，三段人生，一個家。" data-en="Three brothers, three lives, one home.">三兄弟，三段人生，一個家。</p>
+        <p class="intro" data-zh="這裡收著 Silvano、Erivan 與 Calico 的一切：角色檔案、彼此的關係、寫過的故事，還有給訪客玩的小東西。第一次來，先認識三兄弟；想直接動手玩，往下捲就是籤筒和猜謎。" data-en="Everything about Silvano, Erivan and Calico lives here — character files, the bonds between them, the stories written about them, and a few small things for visitors to play with. New here? Meet the brothers first. In a playful mood? Scroll down for the fortune tube and the quote quiz.">這裡收著 Silvano、Erivan 與 Calico 的一切：角色檔案、彼此的關係、寫過的故事，還有給訪客玩的小東西。第一次來，先認識三兄弟；想直接動手玩，往下捲就是籤筒和猜謎。</p>
+        <div class="rule"></div>
+        <div class="hero-stats">
+          <div class="stat"><div class="num">3</div><div class="lbl" data-zh="位兄弟" data-en="Brothers">位兄弟</div></div>
+          <div class="stat"><div class="num">4</div><div class="lbl" data-zh="篇收錄文章" data-en="Stories">篇收錄文章</div></div>
+          <div class="stat"><div class="num">35</div><div class="lbl" data-zh="支 TMI 籤" data-en="TMI Fortunes">支 TMI 籤</div></div>
+          <div class="stat"><div class="num">6</div><div class="lbl" data-zh="個互動小工具" data-en="Widgets">個互動小工具</div></div>
+        </div>
+      </header>
+
+      <!-- NOW -->
+      <div class="now-strip" aria-live="off">
+        <div class="now-clock">
+          <div class="time" id="clock">--:--:--</div>
+          <div class="date" id="dateline">—</div>
+        </div>
+        <div class="now-statuses" id="statuses">
+          <div class="row"><span class="who"><span class="dot sand"></span>Silvano</span><span class="what" data-status="silvano">—</span></div>
+          <div class="row"><span class="who"><span class="dot wood"></span>Erivan</span><span class="what" data-status="erivan">—</span></div>
+          <div class="row"><span class="who"><span class="dot moth"></span>Calico</span><span class="what" data-status="calico">—</span></div>
+        </div>
+        <a class="now-link" href="https://ermaoliu.github.io/merzades-widgets/archive-clock.html" target="_blank" rel="noopener" data-zh="打開檔案庫時鐘" data-en="Open the archive clock">打開檔案庫時鐘</a>
+      </div>
+
+      <!-- BROTHERS -->
+      <section id="brothers">
+        <div class="sec-head">
+          <h2 data-zh="三兄弟" data-en="The Brothers">三兄弟</h2>
+          <span class="en latin">Brothers</span>
+        </div>
+        <p class="sec-sub" data-zh="生前各走各的路，死後在地獄重聚成一個家。他們的非人特徵都是到了地獄之後才長出來的——這一點，三個人都還在習慣。" data-en="In life they each walked their own road; in death they gathered again in hell and became a family. Their inhuman traits only appeared after arriving in hell — all three are still getting used to that.">生前各走各的路，死後在地獄重聚成一個家。他們的非人特徵都是到了地獄之後才長出來的——這一點，三個人都還在習慣。</p>
+
+        <div class="brothers">
+          <article class="bro sand">
+            <div class="role" data-zh="長兄 · 沙" data-en="Eldest · Sand">長兄 · 沙</div>
+            <h3>Silvano</h3>
+            <div class="en-name latin">SILVANO&nbsp;MERZADES</div>
+            <p class="one" data-zh="把「守住家族」當信條的長兄。" data-en="The eldest, who holds 'protect the family' as his creed.">把「守住家族」當信條的長兄。</p>
+            <ul class="facts">
+              <li data-zh="身體由沙構成，大而鈍的獠牙像海象一樣恆常露在嘴外" data-en="A body made of sand, with large blunt fangs that sit outside his mouth like a walrus's">身體由沙構成，大而鈍的獠牙像海象一樣恆常露在嘴外</li>
+              <li data-zh="右嘴角有一道裂痕，那是他臉上最先開始崩落的位置" data-en="A crack at the right corner of his mouth — where his face always starts to shed first">右嘴角有一道裂痕，那是他臉上最先開始崩落的位置</li>
+              <li data-zh="對什麼都慢半拍，唯獨家人的事例外；其實很黏人，會安靜貼在家人身邊" data-en="Slow to react to everything — except anything about his family. Quietly clingy, he sticks close without a word">對什麼都慢半拍，唯獨家人的事例外；其實很黏人，會安靜貼在家人身邊</li>
+              <li data-zh="名字來自一個咖啡機品牌" data-en="His name comes from a coffee machine brand">名字來自一個咖啡機品牌</li>
+            </ul>
+            <div class="meta">
+              <span class="chip" data-zh="生日 1 月 14 日" data-en="Born Jan 14">生日 1 月 14 日</span>
+              <span class="chip" data-zh="愛吃蒸海鮮" data-en="Loves steamed seafood">愛吃蒸海鮮</span>
+              <span class="chip" data-zh="怕金屬摩擦聲" data-en="Fears metal-on-metal sounds">怕金屬摩擦聲</span>
+            </div>
+          </article>
+
+          <article class="bro wood">
+            <div class="role" data-zh="二哥 · 木偶" data-en="Second · Puppetwood">二哥 · 木偶</div>
+            <h3>Erivan</h3>
+            <div class="en-name latin">ERIVAN&nbsp;MERZADES</div>
+            <p class="one" data-zh="在冷峻世界裡守護平靜的二哥。" data-en="The second brother, guarding his peace in a cold world.">在冷峻世界裡守護平靜的二哥。</p>
+            <ul class="facts">
+              <li data-zh="左眼下生著枝條，開心時會開出小小的紫花，開過頭會轉白" data-en="A branch grows beneath his left eye; when he is happy it blooms with small purple flowers that turn white if they over-bloom">左眼下生著枝條，開心時會開出小小的紫花，開過頭會轉白</li>
+              <li data-zh="沒有尖牙，牙齒整齊得像模型；衣著總是一層又一層" data-en="No fangs — his teeth are neat as a model's. His clothes come in layer upon layer">沒有尖牙，牙齒整齊得像模型；衣著總是一層又一層</li>
+              <li data-zh="說話有禮、冷靜帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局" data-en="Polite, calm and quietly sarcastic; guarded with strangers, yet always the one cleaning up after his brothers">說話有禮、冷靜帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局</li>
+              <li data-zh="名字來自一個冷門小國的地名" data-en="His name comes from an obscure place name in a small country">名字來自一個冷門小國的地名</li>
+            </ul>
+            <div class="meta">
+              <span class="chip" data-zh="生日 3 月 22 日" data-en="Born Mar 22">生日 3 月 22 日</span>
+              <span class="chip" data-zh="愛蜂蜜蛋糕" data-en="Loves honey cake">愛蜂蜜蛋糕</span>
+              <span class="chip" data-zh="眼下三道痕" data-en="Three marks under his eyes">眼下三道痕</span>
+            </div>
+          </article>
+
+          <article class="bro moth">
+            <div class="role" data-zh="小弟 · 羽蛾" data-en="Youngest · Mothwing">小弟 · 羽蛾</div>
+            <h3>Calico</h3>
+            <div class="en-name latin">CALICO&nbsp;MERZADES</div>
+            <p class="one" data-zh="嘴砲滿點、家人是唯一底線的小弟。" data-en="The youngest — all trash talk, with family as his only bottom line.">嘴砲滿點、家人是唯一底線的小弟。</p>
+            <ul class="facts">
+              <li data-zh="個子小，爆發力和速度卻完全不成比例；兩隻眼睛各有不同的能力" data-en="Small in build, with explosive power and speed far beyond his size; each of his eyes holds a different ability">個子小，爆發力和速度卻完全不成比例；兩隻眼睛各有不同的能力</li>
+              <li data-zh="覺得身上的裂紋超帥，誰敢同情他、溫柔安慰他，就等著被罵" data-en="He thinks the cracks on his body are cool as hell — sympathise with him and you'll get cursed out">覺得身上的裂紋超帥，誰敢同情他、溫柔安慰他，就等著被罵</li>
+              <li data-zh="有色弱，分不太清藍與綠以外的顏色；平時戴眼罩或護目鏡，省得眼神惹事" data-en="Colour-weak, he barely distinguishes colours beyond blue and green; he wears an eyepatch or goggles so his gaze starts no trouble">有色弱，分不太清藍與綠以外的顏色；平時戴眼罩或護目鏡，省得眼神惹事</li>
+              <li data-zh="名字原意是三色貓——本人對帥氣這件事很有自覺，不需要提醒" data-en="His name originally means 'calico cat'. He knows he's handsome; no reminder needed">名字原意是三色貓——本人對帥氣這件事很有自覺，不需要提醒</li>
+            </ul>
+            <div class="meta">
+              <span class="chip" data-zh="生日 7 月 5 日" data-en="Born Jul 5">生日 7 月 5 日</span>
+              <span class="chip" data-zh="羽球社王牌" data-en="Badminton club ace">羽球社王牌</span>
+              <span class="chip" data-zh="愛甜食" data-en="Loves sweets">愛甜食</span>
+            </div>
+          </article>
+        </div>
+
+        <div class="graph-banner">
+          <div>
+            <div class="t" data-zh="三個人之間的線，牽得比想像中複雜" data-en="The threads between the three run deeper than you'd think">三個人之間的線，牽得比想像中複雜</div>
+            <div class="d" data-zh="互動關係圖把三兄弟彼此的牽絆攤成一張平面圖：誰護著誰、誰怕誰生氣、誰又是誰的底線——點開節點，一段一段慢慢看。" data-en="The interactive relationship graph lays the brothers' bonds out flat: who protects whom, who fears whose temper, who is whose bottom line. Open a node and read it thread by thread.">互動關係圖把三兄弟彼此的牽絆攤成一張平面圖：誰護著誰、誰怕誰生氣、誰又是誰的底線——點開節點，一段一段慢慢看。</div>
+          </div>
+          <a class="btn" href="https://ermaoliu.github.io/merzades-widgets/relationship-graph.html" target="_blank" rel="noopener" data-zh="打開互動關係圖" data-en="Open the relationship graph">打開互動關係圖</a>
+        </div>
+      </section>
+
+      <!-- WIDGETS -->
+      <section id="widgets">
+        <div class="sec-head">
+          <h2 data-zh="互動小工具" data-en="Play &amp; Explore">互動小工具</h2>
+          <span class="en latin">Widgets</span>
+        </div>
+        <p class="sec-sub" data-zh="檔案庫不只是拿來讀的。抽一支籤、猜一句台詞、隨機翻一篇文章——每一個小工具都通往三兄弟的某一面。" data-en="An archive isn't only for reading. Draw a fortune, guess who said a line, let chance pick a story — every widget opens onto a different side of the brothers.">檔案庫不只是拿來讀的。抽一支籤、猜一句台詞、隨機翻一篇文章——每一個小工具都通往三兄弟的某一面。</p>
+
+        <div class="widgets">
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/tmi-fortune.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">FORTUNE</span>
+            <h3 data-zh="TMI 籤筒" data-en="TMI Fortune Tube">TMI 籤筒</h3>
+            <p data-zh="35 支籤，收的都是角色頁上不一定會寫的冷門知識：怕什麼聲音、名字從哪來、開心時哪裡會開花。每天最多抽五支。" data-en="Thirty-five fortunes of obscure knowledge the character pages don't always tell: feared sounds, name origins, where the flowers bloom. Up to five draws a day.">35 支籤，收的都是角色頁上不一定會寫的冷門知識：怕什麼聲音、名字從哪來、開心時哪裡會開花。每天最多抽五支。</p>
+            <span class="go" data-zh="去抽籤" data-en="Draw a fortune">去抽籤</span>
+          </a>
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/quote-quiz.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">QUIZ</span>
+            <h3 data-zh="誰說的台詞猜謎" data-en="Who Said It?">誰說的台詞猜謎</h3>
+            <p data-zh="一句話丟出來，猜是三兄弟裡的誰說的。聽得出口氣差別，才算真的認識他們。" data-en="A line is thrown at you — guess which brother said it. If you can hear the difference in their voices, you truly know them.">一句話丟出來，猜是三兄弟裡的誰說的。聽得出口氣差別，才算真的認識他們。</p>
+            <span class="go" data-zh="開始猜謎" data-en="Start the quiz">開始猜謎</span>
+          </a>
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/random-story.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">STORY</span>
+            <h3 data-zh="隨機抽文章" data-en="Random Story Picker">隨機抽文章</h3>
+            <p data-zh="不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。" data-en="Not sure where to start reading? Leave it to luck — a story is picked at random from the archive, and that's where you step in.">不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。</p>
+            <span class="go" data-zh="抽一篇文章" data-en="Pick a story">抽一篇文章</span>
+          </a>
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/archive-clock.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">CLOCK</span>
+            <h3 data-zh="檔案庫時鐘" data-en="Archive Clock">檔案庫時鐘</h3>
+            <p data-zh="跟著真實時間走的時鐘，不同時段，三兄弟的狀態都不一樣——深夜去看和中午去看，看到的不是同一戶人家。" data-en="A clock that runs on real time. The brothers' states shift with the hour — visit at midnight and at noon, and it's not the same household.">跟著真實時間走的時鐘，不同時段，三兄弟的狀態都不一樣——深夜去看和中午去看，看到的不是同一戶人家。</p>
+            <span class="go" data-zh="看看現在的他們" data-en="See them now">看看現在的他們</span>
+          </a>
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/color-palettes.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">COLORS</span>
+            <h3 data-zh="三兄弟色票卡" data-en="Colour Palettes">三兄弟色票卡</h3>
+            <p data-zh="沙、木與羽蛾的顏色，各自成卡。畫圖時對色、想認識他們的視覺印象時，都從這裡開始。" data-en="The colours of sand, wood and mothwing, each on its own card — the place to start for colour-matching art or getting their visual feel.">沙、木與羽蛾的顏色，各自成卡。畫圖時對色、想認識他們的視覺印象時，都從這裡開始。</p>
+            <span class="go" data-zh="看色票" data-en="View palettes">看色票</span>
+          </a>
+          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/relationship-graph.html" target="_blank" rel="noopener">
+            <span class="w-tag latin">GRAPH</span>
+            <h3 data-zh="互動關係圖" data-en="Relationship Graph">互動關係圖</h3>
+            <p data-zh="三兄弟的關係攤成一張圖，置中的圓是這個家的核心。點開每個節點，裡面藏著讓人想繼續讀下去的細節。" data-en="The brothers' relationships spread out as one map, with the round node at its centre — the heart of this home. Every node hides a detail worth reading on for.">三兄弟的關係攤成一張圖，置中的圓是這個家的核心。點開每個節點，裡面藏著讓人想繼續讀下去的細節。</p>
+            <span class="go" data-zh="打開關係圖" data-en="Open the graph">打開關係圖</span>
+          </a>
+        </div>
+
+        <div class="tmi-box">
+          <div class="tmi-text">
+            <div class="tmi-label" data-zh="先在這裡試抽一支" data-en="Try one draw right here">先在這裡試抽一支</div>
+            <div class="tmi-result" id="tmiResult" data-zh="籤筒還沒搖。按右邊的按鈕，看看今天先認識誰的一件小事。" data-en="The tube hasn't been shaken yet. Press the button and see whose small secret you learn first today.">籤筒還沒搖。按右邊的按鈕，看看今天先認識誰的一件小事。</div>
+          </div>
+          <button class="btn" type="button" id="tmiBtn" data-zh="抽一支籤" data-en="Draw">抽一支籤</button>
+        </div>
+      </section>
+
+      <!-- HOUSE -->
+      <section>
+        <div class="house">
+          <div class="en latin">PORTRAIT&nbsp;HOUSE&nbsp;CHRONICLES</div>
+          <h2 data-zh="三兄弟生活觀察屋" data-en="The Observation House">三兄弟生活觀察屋</h2>
+          <p data-zh="檔案庫是靜態的他們，觀察屋是活著的他們。與真實時間同步的小屋裡，三兄弟照自己的步調過日子——睡覺、出門、拌嘴，還有偶爾少了一角、卻沒人承認吃掉的蛋糕。" data-en="The archive holds them still; the observation house holds them alive. In a little house synced to real time, the brothers live at their own pace — sleeping, heading out, bickering, and the occasional cake with a missing corner that nobody admits to eating.">檔案庫是靜態的他們，觀察屋是活著的他們。與真實時間同步的小屋裡，三兄弟照自己的步調過日子——睡覺、出門、拌嘴，還有偶爾少了一角、卻沒人承認吃掉的蛋糕。</p>
+          <a class="btn" href="https://portrait-house-chronicles.lovable.app/" target="_blank" rel="noopener" data-zh="進觀察屋看看" data-en="Visit the house">進觀察屋看看</a>
+        </div>
+      </section>
+
+      <!-- ARCHIVE -->
+      <section id="archive">
+        <div class="sec-head">
+          <h2 data-zh="文章與檔案庫" data-en="Stories &amp; the Full Archive">文章與檔案庫</h2>
+          <span class="en latin">Archive</span>
+        </div>
+        <p class="sec-sub" data-zh="完整的角色檔案、衍生設定與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄的文章，讀全文請進檔案庫。" data-en="Full character files, derivative settings and complete stories all live in the Notion Merzades Character Archive. The stories are listed here — step into the archive to read them in full.">完整的角色檔案、衍生設定與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄的文章，讀全文請進檔案庫。</p>
+
+        <div class="archive-grid">
+          <div class="panel">
+            <h3 data-zh="收錄文章" data-en="Collected Stories">收錄文章</h3>
+            <ul class="article-list">
+              <li><span class="ttl">〈關於那個少年〉</span><span class="tag" data-zh="收錄中" data-en="Archived">收錄中</span></li>
+              <li><span class="ttl">〈短篇合集〉</span><span class="tag" data-zh="合集" data-en="Collection">合集</span></li>
+              <li><span class="ttl">〈初入地獄〉</span><span class="tag" data-zh="收錄中" data-en="Archived">收錄中</span></li>
+              <li><span class="ttl">〈SugarDust IF〉</span><span class="tag">IF</span></li>
+            </ul>
+            <p class="foot-note" data-zh="選不出來先讀哪篇？用" data-en="Can't decide where to start? Try the ">選不出來先讀哪篇？用<a href="https://ermaoliu.github.io/merzades-widgets/random-story.html" target="_blank" rel="noopener" data-zh="隨機抽文章" data-en="random story picker">隨機抽文章</a><span data-zh="交給運氣。" data-en=" and leave it to luck.">交給運氣。</span></p>
+          </div>
+          <div class="panel">
+            <h3 data-zh="完整的檔案庫在 Notion" data-en="The full archive is on Notion">完整的檔案庫在 Notion</h3>
+            <p data-zh="三位兄弟各自的角色頁、衍生設定（包含學園 Paro：省電的學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是門口，裡面才是整個家。" data-en="Each brother's character page, derivative settings (including the School Paro — the energy-saving senior, the discipline-committee transfer, and the badminton ace), full stories and the relationship graph are all organised in the Merzades Character Archive. This page is the doorway; the home is inside.">三位兄弟各自的角色頁、衍生設定（包含學園 Paro：省電的學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是門口，裡面才是整個家。</p>
+            <a class="btn ghost" href="https://app.notion.com/p/Merzades-Character-Archive-410daf4554db818a8917c1cccbf33307" target="_blank" rel="noopener" data-zh="前往 Merzades Character Archive" data-en="Go to the Merzades Character Archive">前往 Merzades Character Archive</a>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="f-mark latin">MERZADES</div>
+        <div data-zh="三兄弟，三段人生，一個家。" data-en="Three brothers, three lives, one home.">三兄弟，三段人生，一個家。</div>
+      </footer>
+
+    </div>
+
+    <div class="fab-dock" id="fabDock">
+      <button type="button" id="themeBtn" aria-pressed="false">夜間</button>
+      <span class="fab-sep" aria-hidden="true"></span>
+      <button type="button" class="top-btn" id="topBtn" data-zh="↑ 頂端" data-en="↑ Top" aria-label="Back to top">↑ 頂端</button>
+    </div>
+
+    <script>
+      (function(){
+        /* ---------- theme toggle (follows system until pressed) ---------- */
+        var themeBtn = document.getElementById('themeBtn');
+        var lang = 'zh';
+        function effectiveTheme(){
+          var attr = document.documentElement.getAttribute('data-theme');
+          if (attr) return attr;
+          return window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        }
+        function paintThemeBtn(){
+          var dark = effectiveTheme() === 'dark';
+          themeBtn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+          themeBtn.textContent = dark
+            ? (lang === 'zh' ? '日間' : 'Day')
+            : (lang === 'zh' ? '夜間' : 'Night');
+        }
+        themeBtn.addEventListener('click', function(){
+          var next = effectiveTheme() === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          paintThemeBtn();
+        });
+        paintThemeBtn();
+
+        /* ---------- back to top (floating dock) ---------- */
+        var topBtn = document.getElementById('topBtn');
+        topBtn.addEventListener('click', function(){
+          var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          window.scrollTo({ top:0, behavior: reduce ? 'auto' : 'smooth' });
+        });
+
+        /* ---------- language toggle ---------- */
+        var btnZh = document.getElementById('btn-zh');
+        var btnEn = document.getElementById('btn-en');
+        function setLang(next){
+          lang = next;
+          document.documentElement.lang = (next === 'zh') ? 'zh-Hant' : 'en';
+          btnZh.setAttribute('aria-pressed', next === 'zh' ? 'true' : 'false');
+          btnEn.setAttribute('aria-pressed', next === 'en' ? 'true' : 'false');
+          var nodes = document.querySelectorAll('[data-zh]');
+          for (var i = 0; i < nodes.length; i++){
+            var el = nodes[i];
+            if (el.id === 'tmiResult' && el.getAttribute('data-drawn') === '1') continue;
+            el.textContent = el.getAttribute(next === 'zh' ? 'data-zh' : 'data-en');
+          }
+          paintThemeBtn();
+          tickClock();
+        }
+        btnZh.addEventListener('click', function(){ setLang('zh'); });
+        btnEn.addEventListener('click', function(){ setLang('en'); });
+
+        /* ---------- clock + statuses ---------- */
+        var STATUS = {
+          silvano: {
+            night:  { zh:'沉沉睡著，沙堆靜靜塌成舒服的形狀', en:'Fast asleep, his sand settled into a comfortable shape' },
+            morning:{ zh:'還在半夢半醒，反應比平常更慢', en:'Half awake, reacting even slower than usual' },
+            day:    { zh:'攤在某處省電，順手把吃的留給家人', en:'Sprawled somewhere conserving energy, saving the good food for his brothers' },
+            evening:{ zh:'慢悠悠吃著蒸海鮮，今天也守住了這個家', en:'Eating steamed seafood at his own pace — the home is safe another day' }
+          },
+          erivan: {
+            night:  { zh:'夜裡還醒著，享受沒人吵的安靜', en:'Still up, enjoying the quiet nobody interrupts' },
+            morning:{ zh:'已經起身，把家裡收拾成他能忍受的樣子', en:'Already up, tidying the house into a state he can tolerate' },
+            day:    { zh:'在某個安靜角落待著，枝條垂著，沒開花', en:'In some quiet corner, branch drooping, not in bloom' },
+            evening:{ zh:'替兄弟們收拾完殘局，準備享受蜂蜜蛋糕', en:'Done cleaning up after his brothers, about to enjoy some honey cake' }
+          },
+          calico: {
+            night:  { zh:'睡了，難得安靜——大概', en:'Asleep and quiet for once — probably' },
+            morning:{ zh:'一早就精力過剩，聲音比誰都先到', en:'Overflowing with energy from dawn; his voice arrives before he does' },
+            day:    { zh:'不是在練球，就是在找人一決勝負的路上', en:'Either practising badminton or on his way to challenge someone' },
+            evening:{ zh:'吵了一天，黏回哥哥們身邊就安靜了', en:'After a loud day, he quiets right down once he sticks close to his brothers' }
+          }
+        };
+        function phase(h){
+          if (h >= 23 || h < 5) return 'night';
+          if (h < 11) return 'morning';
+          if (h < 18) return 'day';
+          return 'evening';
+        }
+        var clockEl = document.getElementById('clock');
+        var dateEl = document.getElementById('dateline');
+        function pad(n){ return (n < 10 ? '0' : '') + n; }
+        function tickClock(){
+          var now = new Date();
+          clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
+          var wkZh = ['日','一','二','三','四','五','六'][now.getDay()];
+          var wkEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
+          dateEl.textContent = (lang === 'zh')
+            ? now.getFullYear() + ' 年 ' + (now.getMonth()+1) + ' 月 ' + now.getDate() + ' 日 · 星期' + wkZh
+            : wkEn + ', ' + now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
+          var ph = phase(now.getHours());
+          var rows = document.querySelectorAll('[data-status]');
+          for (var i = 0; i < rows.length; i++){
+            var who = rows[i].getAttribute('data-status');
+            rows[i].textContent = STATUS[who][ph][lang];
+          }
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        /* ---------- mini TMI draw ---------- */
+        var TMI = [
+          { who:'Silvano', zh:'名字來自一個咖啡機品牌。', en:'His name comes from a coffee machine brand.' },
+          { who:'Silvano', zh:'非常怕金屬互相摩擦的聲音。', en:'He is deeply afraid of metal scraping against metal.' },
+          { who:'Silvano', zh:'喜歡蒸海鮮，尤其愛貝類。', en:'He loves steamed seafood, shellfish most of all.' },
+          { who:'Silvano', zh:'去別人家作客，通常記不住主人的名字。', en:'Visiting someone’s home, he usually can’t remember the host’s name.' },
+          { who:'Silvano', zh:'會自然地混進社交場合蹭吃的，再帶回去給家人。', en:'He blends into social occasions just to scrounge food to bring home to his family.' },
+          { who:'Erivan', zh:'名字來自一個冷門小國的地名。', en:'His name comes from an obscure place name in a small country.' },
+          { who:'Erivan', zh:'開心時左眼下的枝條會開小紫花，開過頭會轉成白色。', en:'When happy, the branch under his left eye blooms with small purple flowers — white, if they over-bloom.' },
+          { who:'Erivan', zh:'眼球還在，只是太常掉出來，他索性不裝回去了。', en:'His eyeball still exists; it pops out so often he simply stopped putting it back.' },
+          { who:'Erivan', zh:'喜歡蜂蜜蛋糕，和一切蜂蜜製品。', en:'He loves honey cake and all things honey.' },
+          { who:'Erivan', zh:'惹毛他的人會吃一記肘擊——僅限熟人。', en:'People who annoy him get an elbow strike — acquaintances only.' },
+          { who:'Calico', zh:'名字原意是三色貓。', en:'His name originally means “calico cat”.' },
+          { who:'Calico', zh:'死前還沒變聲。', en:'He died before his voice ever changed.' },
+          { who:'Calico', zh:'喜歡甜食，但味覺沒壞——該鹹的東西就得是鹹的。', en:'He loves sweets, but his taste works fine — savoury food had better be savoury.' },
+          { who:'Calico', zh:'天不怕地不怕，只有一點怕生氣時的 Erivan。', en:'He fears no one — except, a little, Erivan when angry.' },
+          { who:'Calico', zh:'是後來才知道，自己兩隻眼睛各有不同的能力。', en:'He only learned later that each of his eyes holds a different ability.' },
+          { who:'Silvano', zh:'沙多到讓身形像沙漏，一部分是下意識——柔軟一點，家人比較安心。', en:'Excess sand makes him hourglass-shaped, partly by instinct — softness reassures his family.' }
+        ];
+        var tmiBtn = document.getElementById('tmiBtn');
+        var tmiResult = document.getElementById('tmiResult');
+        var lastIdx = -1;
+        tmiBtn.addEventListener('click', function(){
+          var idx;
+          do { idx = Math.floor(Math.random() * TMI.length); } while (idx === lastIdx && TMI.length > 1);
+          lastIdx = idx;
+          var item = TMI[idx];
+          tmiResult.setAttribute('data-drawn','1');
+          tmiResult.innerHTML = '';
+          var main = document.createElement('span');
+          main.textContent = item[lang];
+          var who = document.createElement('span');
+          who.className = 'tmi-who';
+          who.textContent = ' —— ' + item.who;
+          tmiResult.appendChild(main);
+          tmiResult.appendChild(who);
+        });
+      })();
+    </script>
+  </body>
+</html>
