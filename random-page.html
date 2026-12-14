@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>檔案庫隨機抽選</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', 'Noto Serif TC', 'Songti TC', serif;
+    background: #ffffff;
+    color: #1e4634;
+    display: flex;
+    justify-content: center;
+    padding: 24px 16px;
+  }
+  .card {
+    width: 100%;
+    max-width: 520px;
+    background: #ffffff;
+    border: 1px solid #dfe8e2;
+    border-radius: 18px;
+    padding: 28px 26px 22px;
+    position: relative;
+    box-shadow: 0 2px 14px rgba(30, 70, 52, 0.08);
+  }
+  .lang {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    font-family: inherit;
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: #1e4634;
+    background: transparent;
+    border: 1px solid #b9cec2;
+    border-radius: 999px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .lang:hover { background: #eef4f0; }
+  h1 {
+    font-size: 26px;
+    font-weight: 600;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .sub {
+    font-size: 15px;
+    color: #4c6b5d;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .result {
+    border: 1px dashed #b9cec2;
+    border-radius: 14px;
+    padding: 18px 18px 16px;
+    margin-bottom: 18px;
+    min-height: 132px;
+  }
+  .result.empty {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #8aa294;
+    font-size: 15px;
+  }
+  .tag {
+    display: inline-block;
+    font-size: 12px;
+    letter-spacing: 2px;
+    color: #1e4634;
+    background: #eef4f0;
+    border-radius: 999px;
+    padding: 3px 10px;
+    margin-bottom: 10px;
+  }
+  .name { font-size: 22px; font-weight: 600; margin-bottom: 6px; }
+  .hook { font-size: 15px; line-height: 1.7; color: #4c6b5d; margin-bottom: 12px; }
+  .go {
+    font-size: 15px;
+    color: #1e4634;
+    text-decoration: none;
+    border-bottom: 1px solid #1e4634;
+    padding-bottom: 1px;
+  }
+  .go:hover { opacity: 0.7; }
+  .draw {
+    display: block;
+    width: 100%;
+    font-family: inherit;
+    font-size: 18px;
+    letter-spacing: 3px;
+    color: #ffffff;
+    background: #1e4634;
+    border: none;
+    border-radius: 999px;
+    padding: 13px 0;
+    cursor: pointer;
+  }
+  .draw:hover { background: #2a5a44; }
+  .foot {
+    margin-top: 14px;
+    text-align: center;
+    font-size: 12.5px;
+    color: #8aa294;
+    letter-spacing: 1px;
+  }
+  @media (prefers-color-scheme: dark) {
+    body { background: #101613; color: #dcebe2; }
+    .card { background: #182019; border-color: #2c3a31; box-shadow: none; }
+    .lang { color: #dcebe2; border-color: #3d4f44; }
+    .lang:hover { background: #223028; }
+    .sub, .hook { color: #a9bfae; }
+    .result { border-color: #3d4f44; }
+    .result.empty { color: #7d9384; }
+    .tag { color: #dcebe2; background: #223028; }
+    .go { color: #dcebe2; border-color: #dcebe2; }
+    .draw { background: #3f6b52; }
+    .draw:hover { background: #4d7d61; }
+    .foot { color: #7d9384; }
+  }
+</style>
+</head>
+<body>
+  <div class="card">
+    <button class="lang" id="langBtn" type="button">ENG</button>
+    <h1 id="title">檔案庫隨機抽選</h1>
+    <p class="sub" id="sub">不知道想先看哪一篇？點我用隨機抽選。</p>
+    <div class="result empty" id="result"><span id="placeholder">還沒抽，來一發吧。</span></div>
+    <button class="draw" id="drawBtn" type="button">抽一頁</button>
+    <p class="foot" id="foot">共 23 頁 · 委託資料除外</p>
+  </div>
+<script>
+var PAGES = [
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Silvano·Merzades', en: 'Silvano·Merzades' }, hook: { zh: '大哥。生前經營建築公司，死後成為沙構成的惡魔。', en: 'Eldest brother. A former construction executive turned sand-formed demon.' }, url: 'https://app.notion.com/p/2e8daf4554db80dc8380ef3d1983d7b7' },
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Silvano·Merzades（Eng Ver.）', en: 'Silvano·Merzades (Eng Ver.)' }, hook: { zh: '大哥的英文版檔案。', en: 'The eldest brother’s profile in English.' }, url: 'https://app.notion.com/p/742da7d257ac4a418c674b78f468b3fc' },
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Erivan·Merzades', en: 'Erivan·Merzades' }, hook: { zh: '二哥。生前任職公務體系，死後成為木偶般的惡魔。', en: 'Middle brother. A former civil servant turned wooden puppet-like demon.' }, url: 'https://app.notion.com/p/40fdaf4554db80e2bce3d29efbe29b70' },
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Erivan·Merzades（Eng Ver.）', en: 'Erivan·Merzades (Eng Ver.)' }, hook: { zh: '二哥的英文版檔案。', en: 'The middle brother’s profile in English.' }, url: 'https://app.notion.com/p/08dbc9fab47c4e479173a0ea4faffdef' },
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Calico·Merzades', en: 'Calico·Merzades' }, hook: { zh: '小弟。生前熱愛羽球運動，死後成為羽蛾類惡魔。', en: 'Youngest brother. A former badminton player turned moth demon.' }, url: 'https://app.notion.com/p/8b29810e44c64d2a90be826f4ff9fe45' },
+  { cat: { zh: '角色檔案', en: 'Profile' }, title: { zh: 'Calico·Merzades（Eng Ver.）', en: 'Calico·Merzades (Eng Ver.)' }, hook: { zh: '小弟的英文版檔案。', en: 'The youngest brother’s profile in English.' }, url: 'https://app.notion.com/p/40fdaf4554db800b8925e9bde8d4b658' },
+  { cat: { zh: '術語說明', en: 'Terminology' }, title: { zh: '寄生角', en: 'Parasitic Horn' }, hook: { zh: 'Silvano 額頭上的角，七天一個週期，越放越失控。', en: 'The horn on Silvano’s forehead, on a seven-day cycle — the longer it stays, the worse it gets.' }, url: 'https://app.notion.com/p/436daf4554db81ad9714c70faf5b97e0' },
+  { cat: { zh: '術語說明', en: 'Terminology' }, title: { zh: '視覺致怒', en: 'Visual Enragement' }, hook: { zh: 'Calico 的雙眼能力，直視會強制致怒。', en: 'Calico’s eye ability — meeting his gaze forces enragement.' }, url: 'https://app.notion.com/p/436daf4554db819a8b29ef2633982a6b' },
+  { cat: { zh: '術語說明', en: 'Terminology' }, title: { zh: '共感', en: 'Hyper-empathy' }, hook: { zh: 'Erivan 的過度共感：接收、放大、回傳。', en: 'Erivan’s hyper-empathy: receive, amplify, return.' }, url: 'https://app.notion.com/p/436daf4554db8105af60d13af9d75abe' },
+  { cat: { zh: '術語說明', en: 'Terminology' }, title: { zh: '弱點', en: 'Weaknesses' }, hook: { zh: 'Erivan 身上的六個衝撞測試人偶標誌。', en: 'The six crash-test dummy marks on Erivan’s body.' }, url: 'https://app.notion.com/p/436daf4554db81429868d2615e913f81' },
+  { cat: { zh: '衍生設定', en: 'Concept Extension' }, title: { zh: 'Merzades｜Church IF', en: 'Merzades｜Church IF' }, hook: { zh: '以教會與信仰為核心的平行設定。', en: 'A parallel setting built around church and faith.' }, url: 'https://app.notion.com/p/41adaf4554db8120ae9ae1254348fd1f' },
+  { cat: { zh: '衍生設定', en: 'Concept Extension' }, title: { zh: 'Merzades｜2P Universe', en: 'Merzades｜2P Universe' }, hook: { zh: '反轉角色設計與另一種性格呈現。', en: 'Reversed character designs and alternate personalities.' }, url: 'https://app.notion.com/p/419daf4554db812384f1ffa668e77f2d' },
+  { cat: { zh: '衍生設定', en: 'Concept Extension' }, title: { zh: 'Merzades｜Genderbend Universe', en: 'Merzades｜Genderbend Universe' }, hook: { zh: '性別轉換版本的角色與世界觀。', en: 'Gender-swapped versions of the brothers and their world.' }, url: 'https://app.notion.com/p/41adaf4554db81b98df0c909d583b170' },
+  { cat: { zh: '衍生設定', en: 'Concept Extension' }, title: { zh: 'Merzades｜School Paro', en: 'Merzades｜School Paro' }, hook: { zh: '老是放空的大哥、風紀委員二哥與羽球社王牌小弟。', en: 'A spacey eldest brother, a discipline-committee middle brother, and a badminton-club ace youngest.' }, url: 'https://app.notion.com/p/432daf4554db812b9fc9cf213cca745a' },
+  { cat: { zh: '服裝圖庫', en: 'Closet' }, title: { zh: '驕傲月｜Pride Month', en: 'Pride Month' }, hook: { zh: '服裝圖庫｜驕傲月。', en: 'Closet｜Pride Month.' }, url: 'https://app.notion.com/p/41adaf4554db811e9d18d2612ce32d65' },
+  { cat: { zh: '服裝圖庫', en: 'Closet' }, title: { zh: '情人節｜Valentine’s Day', en: 'Valentine’s Day' }, hook: { zh: '服裝圖庫｜情人節。', en: 'Closet｜Valentine’s Day.' }, url: 'https://app.notion.com/p/41adaf4554db8183969ccfd1d9f611f8' },
+  { cat: { zh: '服裝圖庫', en: 'Closet' }, title: { zh: '地雷系｜Jirai-kei', en: 'Jirai-kei' }, hook: { zh: '服裝圖庫｜地雷系。', en: 'Closet｜Jirai-kei.' }, url: 'https://app.notion.com/p/41adaf4554db81df86d8c65a9fce064d' },
+  { cat: { zh: '服裝圖庫', en: 'Closet' }, title: { zh: '女僕裝｜Maid Outfit', en: 'Maid Outfit' }, hook: { zh: '服裝圖庫｜女僕裝。', en: 'Closet｜Maid Outfit.' }, url: 'https://app.notion.com/p/41adaf4554db81588eb6c930f06fd0ce' },
+  { cat: { zh: '服裝圖庫', en: 'Closet' }, title: { zh: '其他主題｜Other Themes', en: 'Other Themes' }, hook: { zh: '服裝圖庫｜其他主題。', en: 'Closet｜Other themes.' }, url: 'https://app.notion.com/p/41adaf4554db81a7a6c0e5250bb08f79' },
+  { cat: { zh: '圖文創作', en: 'Art & Stories' }, title: { zh: '關於那個少年', en: 'About That Boy' }, hook: { zh: '圖文創作｜精選短篇。', en: 'Art & Stories｜Featured story.' }, url: 'https://app.notion.com/p/41ddaf4554db81138043c7012f61ecb7' },
+  { cat: { zh: '圖文創作', en: 'Art & Stories' }, title: { zh: '短篇合集', en: 'Short Story Collection' }, hook: { zh: '三兄弟的短篇合集。', en: 'A collection of the brothers’ short stories.' }, url: 'https://app.notion.com/p/41adaf4554db81c1b740c4ca360edd2b' },
+  { cat: { zh: '圖文創作', en: 'Art & Stories' }, title: { zh: '初入地獄', en: 'First Days in Hell' }, hook: { zh: '圖文創作｜初入地獄。', en: 'Art & Stories｜First days in Hell.' }, url: 'https://app.notion.com/p/41fdaf4554db81ed9656c831dbcc8d2a' },
+  { cat: { zh: '圖文創作', en: 'Art & Stories' }, title: { zh: 'SugarDust IF', en: 'SugarDust IF' }, hook: { zh: '圖文創作｜平行故事。', en: 'Art & Stories｜Alternate story.' }, url: 'https://app.notion.com/p/41ddaf4554db81edbddec2e06bf4773a' }
+];
+var UI = {
+  zh: { title: '檔案庫隨機抽選', sub: '不知道想先看哪一篇？點我用隨機抽選。', draw: '抽一頁', again: '再抽一次', go: '去看看 →', empty: '還沒抽，來一發吧。', foot: '共 23 頁 · 委託資料除外', langBtn: 'ENG' },
+  en: { title: 'Archive Random Draw', sub: 'Don’t know where to start? Draw a page at random.', draw: 'Draw a page', again: 'Draw again', go: 'Read it →', empty: 'Nothing drawn yet. Give it a go.', foot: '23 pages · commission reference excluded', langBtn: '中文' }
+};
+var lang = 'zh';
+var current = -1;
+var titleEl = document.getElementById('title');
+var subEl = document.getElementById('sub');
+var drawBtn = document.getElementById('drawBtn');
+var footEl = document.getElementById('foot');
+var langBtn = document.getElementById('langBtn');
+var resultEl = document.getElementById('result');
+function render() {
+  var u = UI[lang];
+  titleEl.textContent = u.title;
+  subEl.textContent = u.sub;
+  drawBtn.textContent = current === -1 ? u.draw : u.again;
+  footEl.textContent = u.foot;
+  langBtn.textContent = u.langBtn;
+  if (current !== -1) {
+    var p = PAGES[current];
+    resultEl.classList.remove('empty');
+    resultEl.innerHTML = '<span class="tag">' + p.cat[lang] + '</span>' +
+      '<div class="name">' + p.title[lang] + '</div>' +
+      '<div class="hook">' + p.hook[lang] + '</div>' +
+      '<a class="go" href="' + p.url + '" target="_blank" rel="noopener">' + u.go + '</a>';
+  }
+}
+function draw() {
+  var next;
+  do { next = Math.floor(Math.random() * PAGES.length); } while (PAGES.length > 1 && next === current);
+  current = next;
+  render();
+}
+drawBtn.addEventListener('click', draw);
+langBtn.addEventListener('click', function () { lang = lang === 'zh' ? 'en' : 'zh'; render(); });
+render();
+</script>
+</body>
+</html>
