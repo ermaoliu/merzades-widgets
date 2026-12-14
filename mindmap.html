@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Merzades 思維導圖</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: Georgia, 'Times New Roman', 'Noto Serif TC', 'Songti TC', serif;
+    background: #ffffff;
+    color: #1e4634;
+    padding: 20px 16px;
+  }
+  .wrap { max-width: 1140px; margin: 0 auto; position: relative; }
+  .bar { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+  h1 { font-size: 24px; font-weight: 600; letter-spacing: 2px; }
+  .lang {
+    font-family: inherit; font-size: 13px; letter-spacing: 1px;
+    color: #1e4634; background: transparent;
+    border: 1px solid #b9cec2; border-radius: 999px;
+    padding: 4px 12px; cursor: pointer;
+  }
+  .lang:hover { background: #eef4f0; }
+  .sub { font-size: 14.5px; color: #4c6b5d; margin-bottom: 14px; line-height: 1.6; }
+  .scroll { overflow-x: auto; border: 1px solid #dfe8e2; border-radius: 18px; background: #ffffff; }
+  .map { position: relative; margin: 0 auto; }
+  .map svg { position: absolute; inset: 0; }
+  .node {
+    position: absolute; transform: translateY(-50%);
+    border-radius: 14px; cursor: default;
+    padding: 9px 12px; line-height: 1.45;
+    background: #ffffff; border: 1px solid #b9cec2;
+    transition: box-shadow .15s ease, background .15s ease;
+  }
+  .node .t { font-weight: 600; font-size: 15px; }
+  .node .s { font-size: 12.5px; color: #4c6b5d; margin-top: 2px; }
+  .node.center {
+    background: #1e4634; color: #ffffff; border-color: #1e4634;
+    padding: 14px 18px; text-align: center;
+  }
+  .node.center .t { font-size: 18px; letter-spacing: 1px; }
+  .node.center .s { color: #cfe0d4; font-size: 12.5px; }
+  .node.branch { cursor: pointer; background: #eef4f0; border-color: #9db8a9; }
+  .node.branch:hover { box-shadow: 0 2px 10px rgba(30,70,52,.18); }
+  .node.branch.off { opacity: .45; }
+  .node a { color: inherit; text-decoration: none; display: block; }
+  .node a:hover .t { text-decoration: underline; }
+  .node.hidden { display: none; }
+  .foot { margin-top: 12px; text-align: center; font-size: 12.5px; color: #8aa294; letter-spacing: 1px; }
+  @media (prefers-color-scheme: dark) {
+    body { background: #101613; color: #dcebe2; }
+    .lang { color: #dcebe2; border-color: #3d4f44; }
+    .lang:hover { background: #223028; }
+    .sub { color: #a9bfae; }
+    .scroll { background: #182019; border-color: #2c3a31; }
+    .node { background: #182019; border-color: #3d4f44; }
+    .node .s { color: #a9bfae; }
+    .node.center { background: #3f6b52; border-color: #3f6b52; }
+    .node.center .s { color: #dcebe2; }
+    .node.branch { background: #223028; border-color: #3d4f44; }
+    .foot { color: #7d9384; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="bar">
+    <h1 id="title">Merzades 思維導圖</h1>
+    <button class="lang" id="langBtn" type="button">ENG</button>
+  </div>
+  <p class="sub" id="sub">三兄弟，三段人生，一個家。點分支可以收合，點葉子可以去看看。</p>
+  <div class="scroll"><div class="map" id="map"></div></div>
+  <p class="foot" id="foot">草稿 · 內容還會再長</p>
+</div>
+<script>
+var NODES = [
+  { id: 'root', parent: null, zh: 'Merzades 三兄弟', en: 'The Merzades Brothers', sub: { zh: '三段人生，一個家', en: 'Three lives, one family' } },
+  { id: 'sil', parent: 'root', zh: 'Silvano · 大哥', en: 'Silvano · Eldest', sub: { zh: '沙構成的惡魔', en: 'Sand-formed demon' } },
+  { id: 'sil1', parent: 'sil', zh: '生前', en: 'In life', sub: { zh: '建築公司老闆', en: 'Construction executive' } },
+  { id: 'sil2', parent: 'sil', zh: '寄生角', en: 'Parasitic Horn', sub: { zh: '七天一個週期', en: 'A seven-day cycle' }, url: 'https://app.notion.com/p/436daf4554db81ad9714c70faf5b97e0' },
+  { id: 'sil3', parent: 'sil', zh: '底線', en: 'Bottom line', sub: { zh: '家人絕對優先', en: 'Family comes first' } },
+  { id: 'sil4', parent: 'sil', zh: '弱點', en: 'Weakness', sub: { zh: '害怕金屬摩擦聲', en: 'Fears metal-on-metal sounds' } },
+  { id: 'eri', parent: 'root', zh: 'Erivan · 二哥', en: 'Erivan · Middle', sub: { zh: '木偶般的惡魔', en: 'Wooden puppet-like demon' } },
+  { id: 'eri1', parent: 'eri', zh: '生前', en: 'In life', sub: { zh: '公務體系任職', en: 'Civil servant' } },
+  { id: 'eri2', parent: 'eri', zh: '共感', en: 'Hyper-empathy', sub: { zh: '接收、放大、回傳', en: 'Receive, amplify, return' }, url: 'https://app.notion.com/p/436daf4554db8105af60d13af9d75abe' },
+  { id: 'eri3', parent: 'eri', zh: '弱點', en: 'Weaknesses', sub: { zh: '六個衝撞測試人偶標誌', en: 'Six crash-test dummy marks' }, url: 'https://app.notion.com/p/436daf4554db81429868d2615e913f81' },
+  { id: 'eri4', parent: 'eri', zh: '開心時', en: 'When happy', sub: { zh: '眼窩開出紫色小花', en: 'Purple flowers bloom' } },
+  { id: 'cal', parent: 'root', zh: 'Calico · 小弟', en: 'Calico · Youngest', sub: { zh: '羽蛾類惡魔', en: 'Moth demon' } },
+  { id: 'cal1', parent: 'cal', zh: '生前', en: 'In life', sub: { zh: '熱愛羽球', en: 'Loved badminton' } },
+  { id: 'cal2', parent: 'cal', zh: '視覺致怒', en: 'Visual Enragement', sub: { zh: '直視會強制致怒', en: 'His gaze forces enragement' }, url: 'https://app.notion.com/p/436daf4554db819a8b29ef2633982a6b' },
+  { id: 'cal3', parent: 'cal', zh: '裂口', en: 'Cracks', sub: { zh: '他覺得超酷的', en: 'He thinks they are cool' } },
+  { id: 'cal4', parent: 'cal', zh: '144 cm', en: '144 cm', sub: { zh: '家裡最小，脾氣最大', en: 'Smallest, loudest' } },
+  { id: 'try', parent: 'root', zh: 'Trystan · 小特', en: 'Trystan', sub: { zh: 'Calico 生前最信任的朋友', en: 'Calico’s most trusted friend' }, url: 'https://app.notion.com/p/41adaf4554db81608fc5ce9c79ae9567' },
+  { id: 'try1', parent: 'try', zh: '「出氣」行動', en: 'The “venting” incident', sub: { zh: '首謀之一', en: 'One of the ringleaders' } },
+  { id: 'try2', parent: 'try', zh: '結局', en: 'Fate', sub: { zh: '死於空難', en: 'Died in a plane crash' } },
+  { id: 'alt', parent: 'root', zh: '衍生世界', en: 'Alternate Worlds', sub: { zh: '如果他們不一樣', en: 'What if they were different' } },
+  { id: 'alt1', parent: 'alt', zh: '學園 Paro', en: 'School Paro', sub: { zh: '放空大哥、風紀二哥、羽球王牌', en: 'Spacey senior, discipline head, badminton ace' }, url: 'https://app.notion.com/p/432daf4554db812b9fc9cf213cca745a' },
+  { id: 'alt2', parent: 'alt', zh: '2P 反轉', en: '2P Universe', sub: { zh: '性格整個反過來', en: 'Personalities reversed' }, url: 'https://app.notion.com/p/419daf4554db812384f1ffa668e77f2d' },
+  { id: 'alt3', parent: 'alt', zh: '性轉', en: 'Genderbend', sub: { zh: '大姐、二姐、小妹', en: 'Three sisters instead' }, url: 'https://app.notion.com/p/41adaf4554db81b98df0c909d583b170' },
+  { id: 'alt4', parent: 'alt', zh: '教會 IF', en: 'Church IF', sub: { zh: '以信仰為核心的平行設定', en: 'A parallel world of faith' }, url: 'https://app.notion.com/p/41adaf4554db8120ae9ae1254348fd1f' },
+  { id: 'sto', parent: 'root', zh: '故事', en: 'Stories', sub: { zh: '散落的片段', en: 'Scattered pieces' } },
+  { id: 'sto1', parent: 'sto', zh: '短篇合集', en: 'Short Stories', sub: { zh: '三兄弟的短篇', en: 'Short stories of the brothers' }, url: 'https://app.notion.com/p/41adaf4554db81c1b740c4ca360edd2b' },
+  { id: 'sto2', parent: 'sto', zh: '《Last scene》', en: '“Last scene”', sub: { zh: '最 cult 的一篇', en: 'The most cult one' } }
+];
+var UI = {
+  zh: { title: 'Merzades 思維導圖', sub: '三兄弟，三段人生，一個家。點分支可以收合，點葉子可以去看看。', foot: '草稿 · 內容還會再長', langBtn: 'ENG' },
+  en: { title: 'Merzades Mind Map', sub: 'Three brothers. Three lives. One family. Tap a branch to fold it, tap a leaf to read more.', foot: 'Draft · more to come', langBtn: '中文' }
+};
+var lang = 'zh';
+var collapsed = {};
+var mapEl = document.getElementById('map');
+var X_ROOT = 16, W_ROOT = 176, X_BR = 268, W_BR = 168, X_LF = 512, W_LF = 220;
+var LEAF_H = 56, LEAF_GAP = 12, BRANCH_GAP = 26, PAD = 28;
+function childrenOf(id) { return NODES.filter(function (n) { return n.parent === id; }); }
+function render() {
+  var u = UI[lang];
+  document.getElementById('title').textContent = u.title;
+  document.getElementById('sub').textContent = u.sub;
+  document.getElementById('foot').textContent = u.foot;
+  document.getElementById('langBtn').textContent = u.langBtn;
+  mapEl.innerHTML = '';
+  var branches = childrenOf('root');
+  var pos = {};
+  var y = PAD;
+  branches.forEach(function (b) {
+    var leaves = collapsed[b.id] ? [] : childrenOf(b.id);
+    var blockH = leaves.length ? leaves.length * LEAF_H + (leaves.length - 1) * LEAF_GAP : LEAF_H;
+    var top = y;
+    leaves.forEach(function (lf, j) { pos[lf.id] = top + j * (LEAF_H + LEAF_GAP) + LEAF_H / 2; });
+    pos[b.id] = top + blockH / 2;
+    y = top + blockH + BRANCH_GAP;
+  });
+  var totalH = y - BRANCH_GAP + PAD;
+  var rootY = totalH / 2;
+  pos.root = rootY;
+  var mapW = X_LF + W_LF + 16;
+  mapEl.style.width = mapW + 'px';
+  mapEl.style.height = totalH + 'px';
+  var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('width', mapW);
+  svg.setAttribute('height', totalH);
+  svg.setAttribute('viewBox', '0 0 ' + mapW + ' ' + totalH);
+  function curve(x1, y1, x2, y2) {
+    var mx = (x1 + x2) / 2;
+    var p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    p.setAttribute('d', 'M ' + x1 + ' ' + y1 + ' C ' + mx + ' ' + y1 + ', ' + mx + ' ' + y2 + ', ' + x2 + ' ' + y2);
+    p.setAttribute('fill', 'none');
+    p.setAttribute('stroke', '#9db8a9');
+    p.setAttribute('stroke-width', '1.5');
+    svg.appendChild(p);
+  }
+  branches.forEach(function (b) {
+    curve(X_ROOT + W_ROOT, rootY, X_BR, pos[b.id]);
+    childrenOf(b.id).forEach(function (lf) {
+      if (collapsed[b.id]) return;
+      curve(X_BR + W_BR, pos[b.id], X_LF, pos[lf.id]);
+    });
+  });
+  mapEl.appendChild(svg);
+  NODES.forEach(function (n) {
+    if (n.parent && n.parent !== 'root' && collapsed[n.parent]) return;
+    var d = document.createElement('div');
+    var cls = n.id === 'root' ? 'center' : (n.parent === 'root' ? 'branch' : 'leaf');
+    d.className = 'node ' + cls + (collapsed[n.id] ? ' off' : '');
+    if (n.id === 'root') { d.style.left = X_ROOT + 'px'; d.style.width = W_ROOT + 'px'; d.style.top = pos.root + 'px'; }
+    else if (n.parent === 'root') { d.style.left = X_BR + 'px'; d.style.width = W_BR + 'px'; d.style.top = pos[n.id] + 'px'; }
+    else { d.style.left = X_LF + 'px'; d.style.width = W_LF + 'px'; d.style.top = pos[n.id] + 'px'; }
+    var inner = '<div class="t">' + n[lang] + '</div><div class="s">' + n.sub[lang] + '</div>';
+    if (n.url) {
+      var a = document.createElement('a');
+      a.href = n.url; a.target = '_blank'; a.rel = 'noopener';
+      a.innerHTML = inner;
+      d.appendChild(a);
+    } else {
+      d.innerHTML = inner;
+    }
+    if (cls === 'branch') {
+      d.addEventListener('click', function (ev) {
+        if (ev.target.closest('a')) return;
+        collapsed[n.id] = !collapsed[n.id];
+        render();
+      });
+    }
+    mapEl.appendChild(d);
+  });
+}
+document.getElementById('langBtn').addEventListener('click', function () {
+  lang = lang === 'zh' ? 'en' : 'zh';
+  render();
+});
+render();
+</script>
+</body>
+</html>
