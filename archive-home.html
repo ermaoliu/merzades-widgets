@@ -166,24 +166,6 @@
         .hero-stats .stat{ padding:4px 16px; }
       }
 
-      /* ---------- live clock strip ---------- */
-      .now-strip{
-        margin-top:18px; background:var(--panel); border:1px solid var(--line);
-        border-radius:var(--radius); box-shadow:var(--shadow);
-        padding:20px 24px;
-        display:flex; flex-wrap:wrap; align-items:center; gap:18px 28px;
-      }
-      .now-clock{ min-width:150px; }
-      .now-clock .time{ font-size:2rem; font-weight:900; color:var(--ink-deep); line-height:1.1; font-variant-numeric:tabular-nums; }
-      .now-clock .date{ font-size:.85rem; color:var(--muted); letter-spacing:.08em; }
-      .now-statuses{ flex:1; min-width:240px; display:grid; gap:6px; }
-      .now-statuses .row{ display:flex; gap:10px; align-items:baseline; font-size:.93rem; }
-      .now-statuses .who{ font-weight:700; min-width:64px; }
-      .now-statuses .what{ color:var(--muted); }
-      .dot{ display:inline-block; width:7px; height:7px; border-radius:50%; margin-right:2px; vertical-align:2px; }
-      .dot.sand{ background:var(--sand); } .dot.wood{ background:var(--wood); } .dot.moth{ background:var(--moth); }
-      .now-link{ font-size:.88rem; font-weight:700; color:var(--green); text-decoration:none; border-bottom:1px solid var(--green); padding-bottom:1px; white-space:nowrap; }
-
       /* ---------- sections ---------- */
       section{ margin-top:52px; }
       .sec-head{ display:flex; align-items:baseline; gap:16px; margin-bottom:6px; flex-wrap:wrap; }
@@ -340,20 +322,6 @@
         </div>
       </header>
 
-      <!-- NOW -->
-      <div class="now-strip" aria-live="off">
-        <div class="now-clock">
-          <div class="time" id="clock">--:--:--</div>
-          <div class="date" id="dateline">—</div>
-        </div>
-        <div class="now-statuses" id="statuses">
-          <div class="row"><span class="who"><span class="dot sand"></span>Silvano</span><span class="what" data-status="silvano">—</span></div>
-          <div class="row"><span class="who"><span class="dot wood"></span>Erivan</span><span class="what" data-status="erivan">—</span></div>
-          <div class="row"><span class="who"><span class="dot moth"></span>Calico</span><span class="what" data-status="calico">—</span></div>
-        </div>
-        <a class="now-link" href="https://ermaoliu.github.io/merzades-widgets/archive-clock.html" target="_blank" rel="noopener" data-zh="打開檔案庫時鐘" data-en="Open the archive clock">打開檔案庫時鐘</a>
-      </div>
-
       <!-- BROTHERS -->
       <section id="brothers">
         <div class="sec-head">
@@ -453,12 +421,6 @@
             <h3 data-zh="隨機抽文章" data-en="Random Story Picker">隨機抽文章</h3>
             <p data-zh="不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。" data-en="Not sure where to start reading? Leave it to luck — a story is picked at random from the archive, and that's where you step in.">不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。</p>
             <span class="go" data-zh="抽一篇文章" data-en="Pick a story">抽一篇文章</span>
-          </a>
-          <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/archive-clock.html" target="_blank" rel="noopener">
-            <span class="w-tag latin">CLOCK</span>
-            <h3 data-zh="檔案庫時鐘" data-en="Archive Clock">檔案庫時鐘</h3>
-            <p data-zh="跟著真實時間走的時鐘，不同時段，三兄弟的狀態都不一樣——深夜去看和中午去看，看到的不是同一戶人家。" data-en="A clock that runs on real time. The brothers' states shift with the hour — visit at midnight and at noon, and it's not the same household.">跟著真實時間走的時鐘，不同時段，三兄弟的狀態都不一樣——深夜去看和中午去看，看到的不是同一戶人家。</p>
-            <span class="go" data-zh="看看現在的他們" data-en="See them now">看看現在的他們</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/color-palettes.html" target="_blank" rel="noopener">
             <span class="w-tag latin">COLORS</span>
@@ -585,58 +547,9 @@
             el.textContent = el.getAttribute(next === 'zh' ? 'data-zh' : 'data-en');
           }
           paintThemeBtn();
-          tickClock();
         }
         btnZh.addEventListener('click', function(){ setLang('zh'); });
         btnEn.addEventListener('click', function(){ setLang('en'); });
-
-        /* ---------- clock + statuses ---------- */
-        var STATUS = {
-          silvano: {
-            night:  { zh:'沉沉睡著，沙堆靜靜塌成舒服的形狀', en:'Fast asleep, his sand settled into a comfortable shape' },
-            morning:{ zh:'還在半夢半醒，反應比平常更慢', en:'Half awake, reacting even slower than usual' },
-            day:    { zh:'攤在某處省電，順手把吃的留給家人', en:'Sprawled somewhere conserving energy, saving the good food for his brothers' },
-            evening:{ zh:'慢悠悠吃著蒸海鮮，今天也守住了這個家', en:'Eating steamed seafood at his own pace — the home is safe another day' }
-          },
-          erivan: {
-            night:  { zh:'夜裡還醒著，享受沒人吵的安靜', en:'Still up, enjoying the quiet nobody interrupts' },
-            morning:{ zh:'已經起身，把家裡收拾成他能忍受的樣子', en:'Already up, tidying the house into a state he can tolerate' },
-            day:    { zh:'在某個安靜角落待著，枝條垂著，沒開花', en:'In some quiet corner, branch drooping, not in bloom' },
-            evening:{ zh:'替兄弟們收拾完殘局，準備享受蜂蜜蛋糕', en:'Done cleaning up after his brothers, about to enjoy some honey cake' }
-          },
-          calico: {
-            night:  { zh:'睡了，難得安靜——大概', en:'Asleep and quiet for once — probably' },
-            morning:{ zh:'一早就精力過剩，聲音比誰都先到', en:'Overflowing with energy from dawn; his voice arrives before he does' },
-            day:    { zh:'不是在練球，就是在找人一決勝負的路上', en:'Either practising badminton or on his way to challenge someone' },
-            evening:{ zh:'吵了一天，黏回哥哥們身邊就安靜了', en:'After a loud day, he quiets right down once he sticks close to his brothers' }
-          }
-        };
-        function phase(h){
-          if (h >= 23 || h < 5) return 'night';
-          if (h < 11) return 'morning';
-          if (h < 18) return 'day';
-          return 'evening';
-        }
-        var clockEl = document.getElementById('clock');
-        var dateEl = document.getElementById('dateline');
-        function pad(n){ return (n < 10 ? '0' : '') + n; }
-        function tickClock(){
-          var now = new Date();
-          clockEl.textContent = pad(now.getHours()) + ':' + pad(now.getMinutes()) + ':' + pad(now.getSeconds());
-          var wkZh = ['日','一','二','三','四','五','六'][now.getDay()];
-          var wkEn = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][now.getDay()];
-          dateEl.textContent = (lang === 'zh')
-            ? now.getFullYear() + ' 年 ' + (now.getMonth()+1) + ' 月 ' + now.getDate() + ' 日 · 星期' + wkZh
-            : wkEn + ', ' + now.getFullYear() + '-' + pad(now.getMonth()+1) + '-' + pad(now.getDate());
-          var ph = phase(now.getHours());
-          var rows = document.querySelectorAll('[data-status]');
-          for (var i = 0; i < rows.length; i++){
-            var who = rows[i].getAttribute('data-status');
-            rows[i].textContent = STATUS[who][ph][lang];
-          }
-        }
-        tickClock();
-        setInterval(tickClock, 1000);
 
         /* ---------- mini TMI draw ---------- */
         var TMI = [
