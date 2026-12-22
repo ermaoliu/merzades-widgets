@@ -1,0 +1,320 @@
+{
+ "silvano": [
+  {
+   "file": "01.jpg",
+   "source": "1000037194.jpg",
+   "orig_size": [
+    1648,
+    2284
+   ],
+   "out_size": [
+    1200,
+    1663
+   ],
+   "bytes": 149725
+  },
+  {
+   "file": "02.jpg",
+   "source": "1000041894.png",
+   "orig_size": [
+    1332,
+    2500
+   ],
+   "out_size": [
+    1200,
+    2252
+   ],
+   "bytes": 224561
+  },
+  {
+   "file": "03.jpg",
+   "source": "1000025020.jpg",
+   "orig_size": [
+    1808,
+    2166
+   ],
+   "out_size": [
+    1200,
+    1438
+   ],
+   "bytes": 100990
+  },
+  {
+   "file": "04.jpg",
+   "source": "02.png",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 170488
+  },
+  {
+   "file": "05.jpg",
+   "source": "IMG_20260725_172036.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 134205
+  },
+  {
+   "file": "06.jpg",
+   "source": "IMG_20260412_040602.png",
+   "orig_size": [
+    805,
+    1100
+   ],
+   "out_size": [
+    805,
+    1100
+   ],
+   "bytes": 111508
+  },
+  {
+   "file": "07.jpg",
+   "source": "retouch_2026010123070043.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 114055
+  },
+  {
+   "file": "08.jpg",
+   "source": "1000030180.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 118197
+  }
+ ],
+ "erivan": [
+  {
+   "file": "01.jpg",
+   "source": "retouch_2026071916300576.jpg",
+   "orig_size": [
+    1648,
+    2284
+   ],
+   "out_size": [
+    1200,
+    1663
+   ],
+   "bytes": 130058
+  },
+  {
+   "file": "02.jpg",
+   "source": "1000041896.png",
+   "orig_size": [
+    1332,
+    2500
+   ],
+   "out_size": [
+    1200,
+    2252
+   ],
+   "bytes": 202670
+  },
+  {
+   "file": "03.jpg",
+   "source": "retouch_2025121211124949.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 76766
+  },
+  {
+   "file": "04.jpg",
+   "source": "無標題50_20260813110135.jpg",
+   "orig_size": [
+    1832,
+    2420
+   ],
+   "out_size": [
+    1200,
+    1585
+   ],
+   "bytes": 136341
+  },
+  {
+   "file": "05.jpg",
+   "source": "retouch_2026050617282046.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 231030
+  },
+  {
+   "file": "06.jpg",
+   "source": "插圖12.png",
+   "orig_size": [
+    803,
+    1098
+   ],
+   "out_size": [
+    803,
+    1098
+   ],
+   "bytes": 129614
+  },
+  {
+   "file": "07.jpg",
+   "source": "ibispaint_(2)_2.png",
+   "orig_size": [
+    1731,
+    2000
+   ],
+   "out_size": [
+    1200,
+    1386
+   ],
+   "bytes": 108916
+  },
+  {
+   "file": "08.jpg",
+   "source": "1000030204.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 154753
+  }
+ ],
+ "calico": [
+  {
+   "file": "01.jpg",
+   "source": "IMG_20261009_235033_989.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 110083
+  },
+  {
+   "file": "02.jpg",
+   "source": "1000041963.png",
+   "orig_size": [
+    1332,
+    2500
+   ],
+   "out_size": [
+    1200,
+    2252
+   ],
+   "bytes": 211001
+  },
+  {
+   "file": "03.jpg",
+   "source": "retouch_2026082020354493.jpg",
+   "orig_size": [
+    1097,
+    1440
+   ],
+   "out_size": [
+    1097,
+    1440
+   ],
+   "bytes": 143659
+  },
+  {
+   "file": "04.jpg",
+   "source": "無標題51_20260817012825.jpg",
+   "orig_size": [
+    1832,
+    2419
+   ],
+   "out_size": [
+    1200,
+    1584
+   ],
+   "bytes": 149505
+  },
+  {
+   "file": "05.jpg",
+   "source": "IMG_20260721_015834.jpg",
+   "orig_size": [
+    1770,
+    2130
+   ],
+   "out_size": [
+    1200,
+    1444
+   ],
+   "bytes": 225940
+  },
+  {
+   "file": "06.jpg",
+   "source": "retouch_2025042620403420.jpg",
+   "orig_size": [
+    3071,
+    4096
+   ],
+   "out_size": [
+    1200,
+    1601
+   ],
+   "bytes": 192990
+  },
+  {
+   "file": "07.jpg",
+   "source": "1000031090.jpg",
+   "orig_size": [
+    1832,
+    2404
+   ],
+   "out_size": [
+    1200,
+    1575
+   ],
+   "bytes": 118077
+  },
+  {
+   "file": "08.jpg",
+   "source": "1000030233.jpg",
+   "orig_size": [
+    1832,
+    2314
+   ],
+   "out_size": [
+    1200,
+    1516
+   ],
+   "bytes": 202167
+  }
+ ]
+}
