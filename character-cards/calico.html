@@ -231,15 +231,14 @@
         color: var(--ink-soft);
       }
       .palette {
-        display: flex;
-        flex-wrap: wrap;
+        display: grid;
+        grid-template-columns: repeat(auto-fill, 170px);
         gap: 10px;
         margin: 0 0 18px;
       }
       .swatch {
-        flex: 1 1 0;
-        min-width: 96px;
-        max-width: 170px;
+        min-width: 0;
+        height: 100%;
         padding: 0 0 8px;
         background: var(--card);
         border: 1px solid var(--line);
@@ -254,7 +253,8 @@
       .swatch:hover { border-color: var(--line-strong); }
       .swatch:active { transform: scale(0.98); }
       .swatch .chip { display: block; height: 44px; }
-      .swatch .sw-name { display: block; padding: 7px 10px 0; font-size: 12.5px; color: var(--ink); }
+      .swatch .sw-name { display: block; padding: 7px 10px 0; font-size: 12.5px; color: var(--ink); text-wrap: balance; }
+      .swatch .sw-name .nb { white-space: nowrap; }
       .swatch .sw-hex { display: block; padding: 2px 10px 0; font-size: 12px; color: var(--ink-soft); letter-spacing: 1px; }
       .swatch .sw-en { display: none; }
       body[data-lang="en"] .swatch .sw-zh { display: none; }
@@ -275,8 +275,7 @@
         #toast { background: #e9e2d2; color: #22332a; }
       }
       @media (max-width: 640px) {
-        .palette { gap: 8px; }
-        .swatch { min-width: calc(33.333% - 6px); max-width: none; }
+        .palette { gap: 8px; grid-template-columns: repeat(3, 1fr); }
       }
     </style>
 </head>
@@ -494,12 +493,24 @@
       var chip = document.createElement('span');
       chip.className = 'chip';
       chip.style.background = c.hex;
-      var nmZh = document.createElement('span');
-      nmZh.className = 'sw-name sw-zh';
-      nmZh.textContent = c.zh;
-      var nmEn = document.createElement('span');
-      nmEn.className = 'sw-name sw-en';
-      nmEn.textContent = c.en;
+      function nameEl(cls, txt) {
+        var el = document.createElement('span');
+        el.className = cls;
+        txt.split(' ').forEach(function (w, i) {
+          if (i) el.appendChild(document.createTextNode(' '));
+          if (w.indexOf('-') !== -1) {
+            var nb = document.createElement('span');
+            nb.className = 'nb';
+            nb.textContent = w;
+            el.appendChild(nb);
+          } else {
+            el.appendChild(document.createTextNode(w));
+          }
+        });
+        return el;
+      }
+      var nmZh = nameEl('sw-name sw-zh', c.zh);
+      var nmEn = nameEl('sw-name sw-en', c.en);
       var hx = document.createElement('span');
       hx.className = 'sw-hex';
       hx.textContent = c.hex;
