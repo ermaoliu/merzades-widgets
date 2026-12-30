@@ -244,8 +244,8 @@
     75%{transform:rotate(-3deg) translateX(-3px)}
     90%{transform:rotate(3deg) translateX(3px)}
   }
-  #risingStick{transition:transform .55s cubic-bezier(.2,.9,.3,1.2)}
-  .rising #risingStick{transform:translateY(-34px)}
+  #risingBall{transition:transform .55s cubic-bezier(.2,.9,.3,1.2)}
+  .rising #risingBall{transform:translateY(-34px)}
   .draw-btn{
     margin-top:14px;
     background:var(--btn-bg);
@@ -449,7 +449,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .shaking .tube-svg{animation:none}
-    #risingStick{transition:none}
+    #risingBall{transition:none}
     .slip.reveal{animation:none}
     .coll-item.just-added{animation:none}
     .collection-toggle .chev{transition:none}
@@ -478,37 +478,60 @@
     <h1 id="ui-title">TMI 籤筒</h1>
     <button type="button" class="lang-btn" id="langBtn" aria-label="Switch language">EN</button>
   </header>
-  <p class="intro" id="ui-intro">籤筒裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。</p>
+  <p class="intro" id="ui-intro">箱子裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。</p>
 
   <div class="stage">
     <div class="tube-side">
       <div class="tube-wrap" id="tubeWrap" aria-hidden="true">
         <svg class="tube-svg" viewBox="0 0 200 230" role="presentation">
-          <!-- bamboo sticks -->
-          <g stroke-linecap="round">
-            <rect x="52" y="34" width="9" height="92" rx="4" fill="#d9b978" transform="rotate(-9 56 126)"/>
-            <rect x="70" y="22" width="9" height="104" rx="4" fill="#c9a556" transform="rotate(-4 74 126)"/>
-            <rect x="118" y="26" width="9" height="100" rx="4" fill="#d9b978" transform="rotate(5 122 126)"/>
-            <rect x="136" y="38" width="9" height="88" rx="4" fill="#c9a556" transform="rotate(10 140 126)"/>
-            <rect x="86" y="30" width="9" height="96" rx="4" fill="#e2c98c" transform="rotate(-1 90 126)"/>
+          <defs>
+            <clipPath id="boxInner">
+              <rect x="48" y="100" width="104" height="112" rx="12"/>
+            </clipPath>
+          </defs>
+          <!-- balls inside the transparent box -->
+          <g clip-path="url(#boxInner)">
+            <circle cx="62" cy="196" r="12" fill="#b5893c"/>
+            <circle cx="58" cy="192" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="86" cy="198" r="12" fill="#8b5e3c"/>
+            <circle cx="82" cy="194" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="110" cy="195" r="12" fill="#7d6ba8"/>
+            <circle cx="106" cy="191" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="134" cy="198" r="12" fill="#d9b978"/>
+            <circle cx="130" cy="194" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="74" cy="175" r="11" fill="#a99bc9"/>
+            <circle cx="70" cy="171" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="98" cy="173" r="11" fill="#ece7d8"/>
+            <circle cx="94" cy="169" r="3" fill="#ffffff" opacity=".45"/>
+            <circle cx="122" cy="176" r="11" fill="#e2c98c"/>
+            <circle cx="118" cy="172" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="86" cy="154" r="11" fill="#7d6ba8"/>
+            <circle cx="82" cy="150" r="3" fill="#ffffff" opacity=".5"/>
+            <circle cx="114" cy="153" r="11" fill="#8b5e3c"/>
+            <circle cx="110" cy="149" r="3" fill="#ffffff" opacity=".5"/>
           </g>
-          <!-- the stick that rises -->
-          <g id="risingStick">
-            <rect x="99" y="12" width="10" height="118" rx="5" fill="#b98a1e"/>
-            <rect x="99" y="12" width="10" height="20" rx="5" fill="#8a2f23"/>
+          <!-- glass box -->
+          <rect x="48" y="100" width="104" height="112" rx="12" fill="rgba(148,153,178,0.14)" stroke="rgba(148,153,178,0.65)" stroke-width="2"/>
+          <!-- glass reflection -->
+          <polygon points="60,104 70,104 58,212 50,212" fill="#ffffff" opacity=".10"/>
+          <!-- lid + slot -->
+          <rect x="42" y="88" width="116" height="14" rx="7" fill="rgba(148,153,178,0.28)" stroke="rgba(148,153,178,0.7)" stroke-width="1.5"/>
+          <rect x="84" y="91" width="32" height="8" rx="4" fill="#23242f"/>
+          <!-- base -->
+          <rect x="42" y="210" width="116" height="10" rx="5" fill="#4a4f66" stroke="rgba(255,255,255,0.25)" stroke-width="1"/>
+          <!-- crank -->
+          <line x1="152" y1="156" x2="162" y2="156" stroke="#8a6d2f" stroke-width="2"/>
+          <circle cx="164" cy="156" r="7" fill="#c9a556" stroke="#8a6d2f" stroke-width="1.5"/>
+          <line x1="164" y1="156" x2="173" y2="147" stroke="#8a6d2f" stroke-width="2"/>
+          <circle cx="173" cy="147" r="3.5" fill="#8a6d2f"/>
+          <!-- the ball that rises -->
+          <g id="risingBall">
+            <circle cx="100" cy="84" r="13" fill="#d9b978" stroke="#8a6d2f" stroke-width="1.5"/>
+            <circle cx="95" cy="79" r="3.5" fill="#ffffff" opacity=".6"/>
           </g>
-          <!-- cylinder body -->
-          <path d="M48 108 L58 208 Q59 222 73 222 L127 222 Q141 222 142 208 L152 108 Z" fill="#7a4f2a"/>
-          <path d="M48 108 L58 208 Q59 222 73 222 L127 222 Q141 222 142 208 L152 108 Z" fill="none" stroke="#5d3a1e" stroke-width="2"/>
-          <ellipse cx="100" cy="108" rx="52" ry="10" fill="#96683c"/>
-          <ellipse cx="100" cy="108" rx="52" ry="10" fill="none" stroke="#5d3a1e" stroke-width="2"/>
-          <ellipse cx="100" cy="107" rx="42" ry="7" fill="#4a2f18"/>
-          <path d="M54 150 L146 150" stroke="#5d3a1e" stroke-width="3" opacity=".55"/>
-          <path d="M57 186 L143 186" stroke="#5d3a1e" stroke-width="3" opacity=".55"/>
-          <text x="100" y="172" text-anchor="middle" font-family="inherit" font-size="19" font-weight="700" fill="#f3e3bd" letter-spacing="4">籤</text>
         </svg>
       </div>
-      <button type="button" class="draw-btn" id="drawBtn">搖一支籤</button>
+      <button type="button" class="draw-btn" id="drawBtn">搖一顆球</button>
       <div class="daily-hint" id="dailyHint"></div>
       <div class="counter" id="counter"></div>
       <div class="remaining" id="remaining"></div>
@@ -519,7 +542,7 @@
       <section class="slip placeholder" id="slip" aria-live="polite" aria-atomic="true">
         <div>
           <div class="placeholder-line"></div>
-          <p class="placeholder-text" id="placeholderText">筒裡一共 35 支籤。搖一支，看看今天抽到誰的冷門知識。</p>
+          <p class="placeholder-text" id="placeholderText">箱子裡一共 54 支籤。搖一顆，看看今天抽到誰的冷門知識。</p>
         </div>
       </section>
     </div>
@@ -528,7 +551,7 @@
   <aside class="collection" id="collectionPanel">
     <button type="button" class="collection-toggle" id="collectionToggle" aria-expanded="false" aria-controls="collectionBody">
       <span class="ct-text" id="collectionToggleText">查看已收集</span>
-      <span class="collection-toggle-count" id="collectionToggleCount">0 / 35</span>
+      <span class="collection-toggle-count" id="collectionToggleCount">0 / 54</span>
       <span class="chev" aria-hidden="true">▾</span>
     </button>
     <div class="collection-body" id="collectionBody">
@@ -567,6 +590,11 @@
     {b:"silvano", rare:false, zh:"其實還蠻黏人的，是默默貼過去那種。", en:"He is actually quite clingy — the type who silently sidles up next to you."},
     {b:"silvano", rare:false, zh:"會出門串門子，但通常記不住人家名字。", en:"He goes visiting neighbors, but usually cannot remember their names."},
     {b:"silvano", rare:false, zh:"會很自然地混進社交場合，只為了蹭點吃的帶給家人。", en:"He blends naturally into social gatherings, purely to scrounge some food to bring home to his family."},
+    {b:"silvano", rare:false, zh:"大哥的尖牙雖然看起來很嚇人，但實際上是鈍的，咬人不痛。", en:"His fangs look scary, but they are actually blunt — his bite does not hurt."},
+    {b:"silvano", rare:true, zh:"瞳色是由白色光帶組成的。", en:"His pupils are made of bands of white light."},
+    {b:"silvano", rare:false, zh:"聲音沙沙作響，像隔著一層，偶爾還混著沙礫摩擦的氣音。", en:"His voice rustles like sand, as if heard through a layer, sometimes with a breathy grit."},
+    {b:"silvano", rare:false, zh:"地獄裡靠家人養，沒有個人財產。", en:"In hell he lives off his family and owns no personal property."},
+    {b:"silvano", rare:false, zh:"必需品是一塊布——簡化版西裝。", en:"His one essential is a single cloth — a simplified suit."},
     /* ERIVAN */
     {b:"erivan", rare:true,  zh:"名字來源是冷門小國的地名。", en:"His name comes from a place in an obscure small country."},
     {b:"erivan", rare:false, zh:"沒有虎牙，牙齒整齊得像模型一樣。", en:"He has no fangs; his teeth are as neat as a model's."},
@@ -581,6 +609,11 @@
     {b:"erivan", rare:false, zh:"沒什麼自信。", en:"He does not have much self-confidence."},
     {b:"erivan", rare:false, zh:"需要打架時還挺暴力的，物理至上。", en:"When a fight is necessary he is quite violent — physics first."},
     {b:"erivan", rare:false, zh:"會肘擊讓他不爽的人（限熟人）。", en:"He will elbow people who annoy him (close acquaintances only)."},
+    {b:"erivan", rare:false, zh:"緊張的時候，手部動作會變多，還會下意識檢查自己的零件。", en:"When he is nervous, his hands move more, and he subconsciously checks his parts."},
+    {b:"erivan", rare:true, zh:"生前淚點極低，地獄裡比較少哭，但還是會哭。", en:"In life he cried at the smallest things; in hell he cries less, but still does."},
+    {b:"erivan", rare:false, zh:"喜歡加工味重的口味。", en:"He likes strong, heavily processed flavors."},
+    {b:"erivan", rare:false, zh:"會做飯，而且下地獄後做飯的頻率更高了。", en:"He can cook, and he cooks even more often since coming to hell."},
+    {b:"erivan", rare:false, zh:"地獄裡沒有固定職業，到處打工。", en:"He has no fixed job in hell; he picks up work wherever he can."},
     /* CALICO */
     {b:"calico", rare:true,  zh:"名字原意是三花貓。", en:"His name originally means calico cat."},
     {b:"calico", rare:false, zh:"覺得身上的裂口超酷，誰同情或溫柔安撫就會被他靠腰。", en:"He thinks the cracks on his body are super cool; anyone who pities or gently comforts him gets cursed out."},
@@ -590,7 +623,16 @@
     {b:"calico", rare:false, zh:"他是自性戀。", en:"He is autosexual."},
     {b:"calico", rare:false, zh:"他知道自己很帥，不用人提醒。", en:"He knows he is handsome; no reminders needed."},
     {b:"calico", rare:false, zh:"他誰都不怕，但有點怕生氣時的二哥。", en:"He fears no one — except Erivan when he is angry, a little."},
-    {b:"calico", rare:true,  zh:"直到後來才知道自己的眼睛各自有不同的能力。", en:"Only later did he learn that each of his eyes has a different ability."}
+    {b:"calico", rare:true,  zh:"直到後來才知道自己的眼睛各自有不同的能力。", en:"Only later did he learn that each of his eyes has a different ability."},
+    {b:"calico", rare:false, zh:"看起來很好混熟，實際上很難更進一步。", en:"He looks easy to befriend, but getting closer is actually very hard."},
+    {b:"calico", rare:false, zh:"緊張的時候翅膀會抖，還會拍手心。", en:"When he is nervous, his wings tremble and he claps his palms."},
+    {b:"calico", rare:false, zh:"心理年齡永遠停留在青春期。", en:"His mental age is forever stuck in adolescence."},
+    {b:"calico", rare:false, zh:"撒嬌的方式是吵鬧式黏人。", en:"When he wants attention, he gets noisy and clingy."},
+    {b:"calico", rare:false, zh:"討厭太清淡的食物，覺得無聊。", en:"He hates food that is too bland — he finds it boring."},
+    {b:"calico", rare:false, zh:"喜歡被揉頭髮，尤其是熟人揉頭的時候。", en:"He likes having his hair ruffled, especially by someone he knows."},
+    {b:"calico", rare:false, zh:"被相信的人背叛，會爆炸式報復，絕不冷處理。", en:"If someone he trusted betrays him, he retaliates explosively — never the cold shoulder."},
+    {b:"calico", rare:false, zh:"以前靠比賽賺到很有錢，後來引退就變普通了。", en:"He once got rich winning competitions; after retiring, he went back to ordinary."},
+    {b:"calico", rare:false, zh:"會說謊，通常是為了嘴硬。", en:"He lies sometimes, usually just to be stubborn."}
   ];
 
   var TOTAL = ENTRIES.length;
@@ -600,18 +642,18 @@
   var UI = {
     zh: {
       title:"TMI 籤筒",
-      intro:"籤筒裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。",
-      draw:"搖一支籤",
-      drawAgain:"再搖一支",
+      intro:"箱子裡裝的是不一定會寫在角色頁面上的冷門知識——抽到什麼，算你跟他們多熟一點。",
+      draw:"搖一顆球",
+      drawAgain:"再搖一顆",
       doneToday:"今日籤已抽完，明天再來",
-      hint:"一天最多抽五支，慢慢集滿 35 支冷門知識。",
-      placeholder:"筒裡一共 " + TOTAL + " 支籤。搖一支，看看今天抽到誰的冷門知識。",
+      hint:"一天最多抽五次，慢慢集滿 54 支冷門知識。",
+      placeholder:"箱子裡一共 " + TOTAL + " 支籤。搖一顆，看看今天抽到誰的冷門知識。",
       common:"普通籤",
       rare:"稀有籤",
       counter:function(x){ return "已抽 <b>" + x + "</b> / " + TOTAL; },
-      remaining:function(x){ return "今日還可抽 " + x + " 支"; },
-      reshuffled:"籤筒抽完了，已經重新洗過一輪。",
-      stickNo:function(n){ return "第 " + n + " 支籤"; },
+      remaining:function(x){ return "今日還可抽 " + x + " 次"; },
+      reshuffled:"箱子抽完了，已經重新洗過一輪。",
+      stickNo:function(n){ return "第 " + n + " 號球"; },
       collection:"已收集的籤",
       viewCollection:"查看已收集",
       notDrawn:"尚未抽到",
@@ -621,18 +663,18 @@
     },
     en: {
       title:"TMI Fortune Sticks",
-      intro:"These sticks hold obscure trivia that may not appear on the character pages. Whatever you draw, consider yourself a little closer to them.",
-      draw:"Shake a stick",
+      intro:"Each ball holds a piece of obscure trivia that may not appear on the character pages. Whatever you draw, consider yourself a little closer to them.",
+      draw:"Shake a ball",
       drawAgain:"Shake again",
       doneToday:"That's all for today — come back tomorrow",
-      hint:"Up to five sticks a day — collect all 35 pieces of trivia.",
-      placeholder:"There are " + TOTAL + " sticks in the tube. Shake one out and see whose obscure trivia you get today.",
+      hint:"Up to five draws a day — collect all 54 pieces of trivia.",
+      placeholder:"There are " + TOTAL + " balls in the box. Shake one out and see whose obscure trivia you get today.",
       common:"Common",
       rare:"Rare",
       counter:function(x){ return "Drawn <b>" + x + "</b> / " + TOTAL; },
       remaining:function(x){ return x + (x === 1 ? " draw" : " draws") + " left today"; },
-      reshuffled:"The tube is empty — all sticks have been reshuffled.",
-      stickNo:function(n){ return "Stick No. " + n; },
+      reshuffled:"The box is empty — all balls have been reshuffled.",
+      stickNo:function(n){ return "Ball No. " + n; },
       collection:"Your Collection",
       viewCollection:"View collection",
       notDrawn:"Not drawn yet",
@@ -662,7 +704,7 @@
 
   /* Persistent state: {date, count, drawn:[entry indices], last:entry index|null}.
      - count is today's draw count; it resets when the calendar day changes.
-     - drawn persists across days so entries never repeat until all 35 are
+     - drawn persists across days so entries never repeat until all 54 are
        collected, at which point the set resets.
      - last is the most recent stick, so a same-day revisit (including after
        the cap) shows it again. */
@@ -986,7 +1028,7 @@
     if(capped()){ renderStatic(); return; }
     var reshuffled = false;
     if(pool.length === 0){
-      /* All 35 collected: reset the set and start a fresh round. */
+      /* All 54 collected: reset the set and start a fresh round. */
       if(storageOK){ state.drawn = []; saveState(); }
       sessionDrawn = 0;
       refillPool();
