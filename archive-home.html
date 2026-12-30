@@ -202,7 +202,7 @@
       .hero .over{ font-size:.8rem; letter-spacing:.42em; color:var(--accent-soft); font-weight:600; text-wrap:balance; }
       .hero h1{
         margin:14px 0 6px; font-size:clamp(2.3rem,7vw,3.6rem); font-weight:900;
-        color:var(--ink-deep); letter-spacing:.06em; line-height:1.25; text-wrap:balance;
+        color:var(--ink-deep); letter-spacing:.06em; line-height:1.25; text-wrap:balance; word-break:keep-all;
       }
       .hero .slogan{ font-size:clamp(1.05rem,3.4vw,1.35rem); color:var(--accent); font-weight:600; letter-spacing:.12em; margin:8px 0 0; line-height:1.4; text-wrap:balance; }
       .hero .intro{ max-width:40ic; margin:18px auto 0; color:var(--muted); font-size:.98rem; text-wrap:pretty; }
@@ -319,7 +319,7 @@
       }
       .panel h3{ margin:0 0 6px; font-size:1.15rem; font-weight:900; color:var(--ink-deep); line-height:1.35; text-wrap:balance; }
       .panel p{ margin:0; color:var(--muted); font-size:.93rem; text-wrap:pretty; }
-      .panel .btn{ margin-top:18px; }
+      .panel .btn{ margin-top:18px; display:inline-block; text-align:center; text-wrap:balance; word-break:keep-all; }
       .article-list{ list-style:none; margin:6px 0 0; padding:0; display:grid; }
       .article-list li{
         padding:13px 2px; border-bottom:1px solid var(--line);
@@ -361,7 +361,7 @@
         <div class="over latin">THE MERZADES BROTHERS</div>
         <h1 data-zh="Merzades 檔案庫" data-en="The Merzades Archive">Merzades 檔案庫</h1>
         <p class="slogan" data-zh="三兄弟，三段人生，一個家。" data-en="Three brothers, three lives, one home.">三兄弟，三段人生，一個家。</p>
-        <p class="intro" data-zh="這裡收著 Silvano、Erivan 與 Calico 的一切：角色檔案、彼此的關係、寫過的故事，還有給訪客玩的小東西。第一次來，先認識三兄弟；想直接動手玩，往下捲就是籤筒和猜謎。" data-en="Everything about Silvano, Erivan and Calico lives here — character files, the bonds between them, the stories written about them, and a few small things for visitors to play with. New here? Meet the brothers first. In a playful mood? Scroll down for the fortune tube and the quote quiz.">這裡收著 Silvano、Erivan 與 Calico 的一切：角色檔案、彼此的關係、寫過的故事，還有給訪客玩的小東西。第一次來，先認識三兄弟；想直接動手玩，往下捲就是籤筒和猜謎。</p>
+        <p class="intro" data-zh="這裡整理了 Silvano、Erivan 與 Calico 的檔案、彼此的牽絆、寫下的故事，還有幾個可以隨手玩的小東西。想先認識他們，或直接抽籤猜台詞，都在下面。" data-en="Everything about Silvano, Erivan and Calico lives here — character files, the bonds between them, the stories written about them, and a few small things for visitors to play with. New here? Meet the brothers first. In a playful mood? Scroll down for the fortune tube and the quote quiz.">這裡整理了 Silvano、Erivan 與 Calico 的檔案、彼此的牽絆、寫下的故事，還有幾個可以隨手玩的小東西。想先認識他們，或直接抽籤猜台詞，都在下面。</p>
         <div class="rule"></div>
         <div class="hero-stats">
           <div class="stat"><div class="num">3</div><div class="lbl" data-zh="位兄弟" data-en="Brothers">位兄弟</div></div>
@@ -377,19 +377,19 @@
           <h2 data-zh="三兄弟" data-en="The Brothers">三兄弟</h2>
           <span class="en latin">Brothers</span>
         </div>
-        <p class="sec-sub" data-zh="生前各走各的路，死後在地獄重聚成一個家。他們的非人特徵都是到了地獄之後才長出來的——這一點，三個人都還在習慣。" data-en="In life they each walked their own road; in death they gathered again in hell and became a family. Their inhuman traits only appeared after arriving in hell — all three are still getting used to that.">生前各走各的路，死後在地獄重聚成一個家。他們的非人特徵都是到了地獄之後才長出來的——這一點，三個人都還在習慣。</p>
+        <p class="sec-sub" data-zh="生前各自走過不同的路，死後在地獄重聚成一家。那些非人的特徵都是到了這裡才長出來的——至今三個人都還在適應。" data-en="In life they each walked their own road; in death they gathered again in hell and became a family. Their inhuman traits only appeared after arriving in hell — all three are still getting used to that.">生前各自走過不同的路，死後在地獄重聚成一家。那些非人的特徵都是到了這裡才長出來的——至今三個人都還在適應。</p>
 
         <div class="brothers">
           <article class="bro sand">
             <div class="role" data-zh="長兄 · 沙" data-en="Eldest · Sand">長兄 · 沙</div>
             <h3>Silvano</h3>
             <div class="en-name latin">SILVANO&nbsp;MERZADES</div>
-            <p class="one" data-zh="把「守住家族」當信條的長兄。" data-en="The eldest, who holds 'protect the family' as his creed.">把「守住家族」當信條的長兄。</p>
+            <p class="one" data-zh="以「守住家族」為信條的長兄。" data-en="The eldest, who holds 'protect the family' as his creed.">以「守住家族」為信條的長兄。</p>
             <ul class="facts">
-              <li data-zh="身體由沙構成，大而鈍的獠牙像海象一樣恆常露在嘴外" data-en="A body made of sand, with large blunt fangs that sit outside his mouth like a walrus's">身體由沙構成，大而鈍的獠牙像海象一樣恆常露在嘴外</li>
-              <li data-zh="右嘴角有一道裂痕，那是他臉上最先開始崩落的位置" data-en="A crack at the right corner of his mouth — where his face always starts to shed first">右嘴角有一道裂痕，那是他臉上最先開始崩落的位置</li>
-              <li data-zh="對什麼都慢半拍，唯獨家人的事例外；其實很黏人，會安靜貼在家人身邊" data-en="Slow to react to everything — except anything about his family. Quietly clingy, he sticks close without a word">對什麼都慢半拍，唯獨家人的事例外；其實很黏人，會安靜貼在家人身邊</li>
-              <li data-zh="名字來自一個咖啡機品牌" data-en="His name comes from a coffee machine brand">名字來自一個咖啡機品牌</li>
+              <li data-zh="軀體由乾燥沙礫構成，大而鈍的獠牙像海象般收不回去。" data-en="A body made of sand, with large blunt fangs that sit outside his mouth like a walrus's">軀體由乾燥沙礫構成，大而鈍的獠牙像海象般收不回去。</li>
+              <li data-zh="右臉頰下方到嘴角有一道永久裂痕，是臉上最先開始崩落的地方。" data-en="A crack at the right corner of his mouth — where his face always starts to shed first">右臉頰下方到嘴角有一道永久裂痕，是臉上最先開始崩落的地方。</li>
+              <li data-zh="對多數事情都慢半拍，唯獨家人的事例外；其實很黏人，會安靜待在他們身邊。" data-en="Slow to react to everything — except anything about his family. Quietly clingy, he sticks close without a word">對多數事情都慢半拍，唯獨家人的事例外；其實很黏人，會安靜待在他們身邊。</li>
+              <li data-zh="名字源自咖啡機品牌。" data-en="His name comes from a coffee machine brand">名字源自咖啡機品牌。</li>
             </ul>
             <div class="meta">
               <span class="chip" data-zh="生日 1 月 14 日" data-en="Born Jan 14">生日 1 月 14 日</span>
@@ -402,12 +402,12 @@
             <div class="role" data-zh="二哥 · 木偶" data-en="Second · Puppetwood">二哥 · 木偶</div>
             <h3>Erivan</h3>
             <div class="en-name latin">ERIVAN&nbsp;MERZADES</div>
-            <p class="one" data-zh="在冷峻世界裡守護平靜的二哥。" data-en="The second brother, guarding his peace in a cold world.">在冷峻世界裡守護平靜的二哥。</p>
+            <p class="one" data-zh="在冷峻的環境裡，獨自維持平靜的二哥。" data-en="The second brother, guarding his peace in a cold world.">在冷峻的環境裡，獨自維持平靜的二哥。</p>
             <ul class="facts">
-              <li data-zh="左眼下生著枝條，開心時會開出小小的紫花，開過頭會轉白" data-en="A branch grows beneath his left eye; when he is happy it blooms with small purple flowers that turn white if they over-bloom">左眼下生著枝條，開心時會開出小小的紫花，開過頭會轉白</li>
-              <li data-zh="沒有尖牙，牙齒整齊得像模型；衣著總是一層又一層" data-en="No fangs — his teeth are neat as a model's. His clothes come in layer upon layer">沒有尖牙，牙齒整齊得像模型；衣著總是一層又一層</li>
-              <li data-zh="說話有禮、冷靜帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局" data-en="Polite, calm and quietly sarcastic; guarded with strangers, yet always the one cleaning up after his brothers">說話有禮、冷靜帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局</li>
-              <li data-zh="名字來自一個冷門小國的地名" data-en="His name comes from an obscure place name in a small country">名字來自一個冷門小國的地名</li>
+              <li data-zh="左眼下生著枝條，心情好時會開出紫花，開過頭則會轉白。" data-en="A branch grows beneath his left eye; when he is happy it blooms with small purple flowers that turn white if they over-bloom">左眼下生著枝條，心情好時會開出紫花，開過頭則會轉白。</li>
+              <li data-zh="沒有尖牙，齒列整齊得像模型；衣著總是一層疊著一層。" data-en="No fangs — his teeth are neat as a model's. His clothes come in layer upon layer">沒有尖牙，齒列整齊得像模型；衣著總是一層疊著一層。</li>
+              <li data-zh="語氣有禮、冷靜而帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局。" data-en="Polite, calm and quietly sarcastic; guarded with strangers, yet always the one cleaning up after his brothers">語氣有禮、冷靜而帶刺，對外人戒心重，卻總是默默替兄弟收拾殘局。</li>
+              <li data-zh="名字源自冷門小國的地名。" data-en="His name comes from an obscure place name in a small country">名字源自冷門小國的地名。</li>
             </ul>
             <div class="meta">
               <span class="chip" data-zh="生日 3 月 22 日" data-en="Born Mar 22">生日 3 月 22 日</span>
@@ -420,12 +420,12 @@
             <div class="role" data-zh="小弟 · 羽蛾" data-en="Youngest · Mothwing">小弟 · 羽蛾</div>
             <h3>Calico</h3>
             <div class="en-name latin">CALICO&nbsp;MERZADES</div>
-            <p class="one" data-zh="嘴砲滿點、家人是唯一底線的小弟。" data-en="The youngest — all trash talk, with family as his only bottom line.">嘴砲滿點、家人是唯一底線的小弟。</p>
+            <p class="one" data-zh="嘴不饒人、卻將家人視為唯一底線的小弟。" data-en="The youngest — all trash talk, with family as his only bottom line.">嘴不饒人、卻將家人視為唯一底線的小弟。</p>
             <ul class="facts">
-              <li data-zh="個子小，爆發力和速度卻完全不成比例；兩隻眼睛各有不同的能力" data-en="Small in build, with explosive power and speed far beyond his size; each of his eyes holds a different ability">個子小，爆發力和速度卻完全不成比例；兩隻眼睛各有不同的能力</li>
-              <li data-zh="覺得身上的裂紋超帥，誰敢同情他、溫柔安慰他，就等著被罵" data-en="He thinks the cracks on his body are cool as hell — sympathise with him and you'll get cursed out">覺得身上的裂紋超帥，誰敢同情他、溫柔安慰他，就等著被罵</li>
-              <li data-zh="有色弱，分不太清藍與綠以外的顏色；平時戴眼罩或護目鏡，省得眼神惹事" data-en="Colour-weak, he barely distinguishes colours beyond blue and green; he wears an eyepatch or goggles so his gaze starts no trouble">有色弱，分不太清藍與綠以外的顏色；平時戴眼罩或護目鏡，省得眼神惹事</li>
-              <li data-zh="名字原意是三色貓——本人對帥氣這件事很有自覺，不需要提醒" data-en="His name originally means 'calico cat'. He knows he's handsome; no reminder needed">名字原意是三色貓——本人對帥氣這件事很有自覺，不需要提醒</li>
+              <li data-zh="身材最小，爆發力與速度卻完全不成比例；雙眼各自帶著不同的能力。" data-en="Small in build, with explosive power and speed far beyond his size; each of his eyes holds a different ability">身材最小，爆發力與速度卻完全不成比例；雙眼各自帶著不同的能力。</li>
+              <li data-zh="覺得身上的裂紋十分帥氣，若有人試圖同情或溫柔安慰他，通常只會換來一頓罵。" data-en="He thinks the cracks on his body are cool as hell — sympathise with him and you'll get cursed out">覺得身上的裂紋十分帥氣，若有人試圖同情或溫柔安慰他，通常只會換來一頓罵。</li>
+              <li data-zh="有色弱，難以分辨藍與綠以外的顏色；平時戴眼罩或護目鏡，省得直視雙眼惹事。" data-en="Colour-weak, he barely distinguishes colours beyond blue and green; he wears an eyepatch or goggles so his gaze starts no trouble">有色弱，難以分辨藍與綠以外的顏色；平時戴眼罩或護目鏡，省得直視雙眼惹事。</li>
+              <li data-zh="名字原意是三色貓，本人對帥氣這件事很有自覺，無須旁人提醒。" data-en="His name originally means 'calico cat'. He knows he's handsome; no reminder needed">名字原意是三色貓，本人對帥氣這件事很有自覺，無須旁人提醒。</li>
             </ul>
             <div class="meta">
               <span class="chip" data-zh="生日 7 月 5 日" data-en="Born Jul 5">生日 7 月 5 日</span>
@@ -437,8 +437,8 @@
 
         <div class="graph-banner">
           <div>
-            <div class="t" data-zh="三個人之間的線，牽得比想像中複雜" data-en="The threads between the three run deeper than you'd think">三個人之間的線，牽得比想像中複雜</div>
-            <div class="d" data-zh="互動關係圖把三兄弟彼此的牽絆攤成一張平面圖：誰護著誰、誰怕誰生氣、誰又是誰的底線——點開節點，一段一段慢慢看。" data-en="The interactive relationship graph lays the brothers' bonds out flat: who protects whom, who fears whose temper, who is whose bottom line. Open a node and read it thread by thread.">互動關係圖把三兄弟彼此的牽絆攤成一張平面圖：誰護著誰、誰怕誰生氣、誰又是誰的底線——點開節點，一段一段慢慢看。</div>
+            <div class="t" data-zh="三個人之間的線，比表面上複雜得多。" data-en="The threads between the three run deeper than you'd think">三個人之間的線，比表面上複雜得多。</div>
+            <div class="d" data-zh="把彼此的牽絆攤成一張平面圖：誰護著誰、誰忌憚誰生氣、誰又是誰的底線。點開節點，一段一段往下看。" data-en="The interactive relationship graph lays the brothers' bonds out flat: who protects whom, who fears whose temper, who is whose bottom line. Open a node and read it thread by thread.">把彼此的牽絆攤成一張平面圖：誰護著誰、誰忌憚誰生氣、誰又是誰的底線。點開節點，一段一段往下看。</div>
           </div>
           <a class="btn" href="https://ermaoliu.github.io/merzades-widgets/relationship-graph.html" target="_blank" rel="noopener" data-zh="打開互動關係圖" data-en="Open the relationship graph">打開互動關係圖</a>
         </div>
@@ -450,51 +450,51 @@
           <h2 data-zh="互動小工具" data-en="Play &amp; Explore">互動小工具</h2>
           <span class="en latin">Widgets</span>
         </div>
-        <p class="sec-sub" data-zh="檔案庫不只是拿來讀的。抽一支籤、猜一句台詞、隨機翻一篇文章——每一個小工具都通往三兄弟的某一面。" data-en="An archive isn't only for reading. Draw a fortune, guess who said a line, let chance pick a story — every widget opens onto a different side of the brothers.">檔案庫不只是拿來讀的。抽一支籤、猜一句台詞、隨機翻一篇文章——每一個小工具都通往三兄弟的某一面。</p>
+        <p class="sec-sub" data-zh="這裡不只是拿來閱讀的。抽一支籤、猜一句台詞，或是隨機翻開一篇文章，從不同切面認識他們。" data-en="An archive isn't only for reading. Draw a fortune, guess who said a line, let chance pick a story — every widget opens onto a different side of the brothers.">這裡不只是拿來閱讀的。抽一支籤、猜一句台詞，或是隨機翻開一篇文章，從不同切面認識他們。</p>
 
         <div class="widgets">
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/tmi-fortune.html" target="_blank" rel="noopener">
             <span class="w-tag latin">FORTUNE</span>
             <h3 data-zh="TMI 籤筒" data-en="TMI Fortune Tube">TMI 籤筒</h3>
-            <p data-zh="35&nbsp;支籤，收的都是角色頁上不一定會寫的冷門知識：怕什麼聲音、名字從哪來、開心時哪裡會開花。每天最多抽五支。" data-en="Thirty-five fortunes of obscure knowledge the character pages don't always tell: feared sounds, name origins, where the flowers bloom. Up to five draws a day.">35&nbsp;支籤，收的都是角色頁上不一定會寫的冷門知識：怕什麼聲音、名字從哪來、開心時哪裡會開花。每天最多抽五支。</p>
+            <p data-zh="35&nbsp;支籤，收錄角色頁上未必會寫的細枝末節：怕什麼聲音、名字從何而來、開心時哪裡會開花。每日限抽五支。" data-en="Thirty-five fortunes of obscure knowledge the character pages don't always tell: feared sounds, name origins, where the flowers bloom. Up to five draws a day.">35&nbsp;支籤，收錄角色頁上未必會寫的細枝末節：怕什麼聲音、名字從何而來、開心時哪裡會開花。每日限抽五支。</p>
             <span class="go" data-zh="去抽籤" data-en="Draw a fortune">去抽籤</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/quote-quiz.html" target="_blank" rel="noopener">
             <span class="w-tag latin">QUIZ</span>
             <h3 data-zh="誰說的台詞猜謎" data-en="Who Said It?">誰說的台詞猜謎</h3>
-            <p data-zh="一句話丟出來，猜是三兄弟裡的誰說的。聽得出口氣差別，才算真的認識他們。" data-en="A line is thrown at you — guess which brother said it. If you can hear the difference in their voices, you truly know them.">一句話丟出來，猜是三兄弟裡的誰說的。聽得出口氣差別，才算真的認識他們。</p>
+            <p data-zh="隨機拋出一句台詞，猜猜出自三兄弟裡的誰。分得出口氣差別，才算真的熟悉他們。" data-en="A line is thrown at you — guess which brother said it. If you can hear the difference in their voices, you truly know them.">隨機拋出一句台詞，猜猜出自三兄弟裡的誰。分得出口氣差別，才算真的熟悉他們。</p>
             <span class="go" data-zh="開始猜謎" data-en="Start the quiz">開始猜謎</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/random-story.html" target="_blank" rel="noopener">
             <span class="w-tag latin">STORY</span>
             <h3 data-zh="隨機抽文章" data-en="Random Story Picker">隨機抽文章</h3>
-            <p data-zh="不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。" data-en="Not sure where to start reading? Leave it to luck — a story is picked at random from the archive, and that's where you step in.">不知道從哪篇開始讀？交給運氣。從檔案庫收錄的文章裡隨機挑一篇，挑到哪篇就從哪篇進入他們的故事。</p>
+            <p data-zh="不確定從哪篇讀起的話，交給運氣。從已收錄的篇章裡隨機抽一篇，就從那裡開始。" data-en="Not sure where to start reading? Leave it to luck — a story is picked at random from the archive, and that's where you step in.">不確定從哪篇讀起的話，交給運氣。從已收錄的篇章裡隨機抽一篇，就從那裡開始。</p>
             <span class="go" data-zh="抽一篇文章" data-en="Pick a story">抽一篇文章</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/color-palettes.html" target="_blank" rel="noopener">
             <span class="w-tag latin">COLORS</span>
             <h3 data-zh="三兄弟色票卡" data-en="Colour Palettes">三兄弟色票卡</h3>
-            <p data-zh="沙、木與羽蛾的顏色，各自成卡。畫圖時對色、想認識他們的視覺印象時，都從這裡開始。" data-en="The colours of sand, wood and mothwing, each on its own card — the place to start for colour-matching art or getting their visual feel.">沙、木與羽蛾的顏色，各自成卡。畫圖時對色、想認識他們的視覺印象時，都從這裡開始。</p>
+            <p data-zh="沙、木與羽蛾各自的代表色。畫圖對色，或是想抓住他們的視覺印象時，都可以從這裡看起。" data-en="The colours of sand, wood and mothwing, each on its own card — the place to start for colour-matching art or getting their visual feel.">沙、木與羽蛾各自的代表色。畫圖對色，或是想抓住他們的視覺印象時，都可以從這裡看起。</p>
             <span class="go" data-zh="看色票" data-en="View palettes">看色票</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/relationship-graph.html" target="_blank" rel="noopener">
             <span class="w-tag latin">GRAPH</span>
             <h3 data-zh="互動關係圖" data-en="Relationship Graph">互動關係圖</h3>
-            <p data-zh="三兄弟的關係攤成一張圖，置中的圓是這個家的核心。點開每個節點，裡面藏著讓人想繼續讀下去的細節。" data-en="The brothers' relationships spread out as one map, with the round node at its centre — the heart of this home. Every node hides a detail worth reading on for.">三兄弟的關係攤成一張圖，置中的圓是這個家的核心。點開每個節點，裡面藏著讓人想繼續讀下去的細節。</p>
+            <p data-zh="將三人的關係攤開呈現，置中的圓是這個家的核心。點開每個節點，能看見更多藏在背後的細節。" data-en="The brothers' relationships spread out as one map, with the round node at its centre — the heart of this home. Every node hides a detail worth reading on for.">將三人的關係攤開呈現，置中的圓是這個家的核心。點開每個節點，能看見更多藏在背後的細節。</p>
             <span class="go" data-zh="打開關係圖" data-en="Open the graph">打開關係圖</span>
           </a>
           <a class="widget" href="https://ermaoliu.github.io/merzades-widgets/swipe-cards.html" target="_blank" rel="noopener">
             <span class="w-tag latin">SWIPE</span>
             <h3 data-zh="Merzades 滑卡抽圖" data-en="Swipe Cards">Merzades 滑卡抽圖</h3>
-            <p data-zh="58&nbsp;張三兄弟貼文圖卡，右滑收藏、左滑跳過，每張附 FB 原文。" data-en="Swipe through 58&nbsp;artwork cards, keep your favorites.">58&nbsp;張三兄弟貼文圖卡，右滑收藏、左滑跳過，每張附 FB 原文。</p>
+            <p data-zh="58&nbsp;張三兄弟貼文圖卡，右滑收藏、左滑跳過，每張皆附原始 FB 貼文。" data-en="Swipe through 58&nbsp;artwork cards, keep your favorites.">58&nbsp;張三兄弟貼文圖卡，右滑收藏、左滑跳過，每張皆附原始 FB 貼文。</p>
             <span class="go" data-zh="開始滑卡" data-en="Start swiping">開始滑卡</span>
           </a>
         </div>
 
         <div class="tmi-box">
           <div class="tmi-text">
-            <div class="tmi-label" data-zh="先在這裡試抽一支" data-en="Try one draw right here">先在這裡試抽一支</div>
-            <div class="tmi-result" id="tmiResult" data-zh="籤筒還沒搖。按右邊的按鈕，看看今天先認識誰的一件小事。" data-en="The tube hasn't been shaken yet. Press the button and see whose small secret you learn first today.">籤筒還沒搖。按右邊的按鈕，看看今天先認識誰的一件小事。</div>
+            <div class="tmi-label" data-zh="試抽區" data-en="Try one draw right here">試抽區</div>
+            <div class="tmi-result" id="tmiResult" data-zh="籤筒還沒搖。按下按鈕，看看今天先翻出誰的一件小事。" data-en="The tube hasn't been shaken yet. Press the button and see whose small secret you learn first today.">籤筒還沒搖。按下按鈕，看看今天先翻出誰的一件小事。</div>
           </div>
           <button class="btn" type="button" id="tmiBtn" data-zh="抽一支籤" data-en="Draw">抽一支籤</button>
         </div>
@@ -505,7 +505,7 @@
         <div class="house">
           <div class="en latin">PORTRAIT HOUSE CHRONICLES</div>
           <h2 data-zh="三兄弟生活觀察屋" data-en="The Observation House">三兄弟生活觀察屋</h2>
-          <p data-zh="檔案庫是靜態的他們，觀察屋是活著的他們。與真實時間同步的小屋裡，三兄弟照自己的步調過日子——睡覺、出門、拌嘴，還有偶爾少了一角、卻沒人承認吃掉的蛋糕。" data-en="The archive holds them still; the observation house holds them alive. In a little house synced to real time, the brothers live at their own pace — sleeping, heading out, bickering, and the occasional cake with a missing corner that nobody admits to eating.">檔案庫是靜態的他們，觀察屋是活著的他們。與真實時間同步的小屋裡，三兄弟照自己的步調過日子——睡覺、出門、拌嘴，還有偶爾少了一角、卻沒人承認吃掉的蛋糕。</p>
+          <p data-zh="檔案庫記錄的是靜態的他們，觀察屋裡則是照著真實時間運轉的日常。三個人各自睡覺、出門、拌嘴，偶爾還會多出一塊少了一角、卻沒人承認吃掉的蛋糕。" data-en="The archive holds them still; the observation house holds them alive. In a little house synced to real time, the brothers live at their own pace — sleeping, heading out, bickering, and the occasional cake with a missing corner that nobody admits to eating.">檔案庫記錄的是靜態的他們，觀察屋裡則是照著真實時間運轉的日常。三個人各自睡覺、出門、拌嘴，偶爾還會多出一塊少了一角、卻沒人承認吃掉的蛋糕。</p>
           <a class="btn" href="https://portrait-house-chronicles.lovable.app/" target="_blank" rel="noopener" data-zh="進觀察屋看看" data-en="Visit the house">進觀察屋看看</a>
         </div>
       </section>
@@ -516,7 +516,7 @@
           <h2 data-zh="文章與檔案庫" data-en="Stories &amp; the Full Archive">文章與檔案庫</h2>
           <span class="en latin">Archive</span>
         </div>
-        <p class="sec-sub" data-zh="完整的角色檔案、衍生設定與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄的文章，讀全文請進檔案庫。" data-en="Full character files, derivative settings and complete stories all live in the Notion Merzades Character Archive. The stories are listed here — step into the archive to read them in full.">完整的角色檔案、衍生設定與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄的文章，讀全文請進檔案庫。</p>
+        <p class="sec-sub" data-zh="完整的角色設定、衍生架構與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄篇章，全文請移步檔案庫閱讀。" data-en="Full character files, derivative settings and complete stories all live in the Notion Merzades Character Archive. The stories are listed here — step into the archive to read them in full.">完整的角色設定、衍生架構與文章全文，都收在 Notion 的 Merzades Character Archive 裡。這裡先列出收錄篇章，全文請移步檔案庫閱讀。</p>
 
         <div class="archive-grid">
           <div class="panel">
@@ -527,11 +527,11 @@
               <li><span class="ttl">〈初入地獄〉</span><span class="tag" data-zh="收錄中" data-en="Archived">收錄中</span></li>
               <li><span class="ttl">〈SugarDust IF〉</span><span class="tag">IF</span></li>
             </ul>
-            <p class="foot-note" data-zh="選不出來先讀哪篇？用" data-en="Can't decide where to start? Try the ">選不出來先讀哪篇？用<a href="https://ermaoliu.github.io/merzades-widgets/random-story.html" target="_blank" rel="noopener" data-zh="隨機抽文章" data-en="random story picker">隨機抽文章</a><span data-zh="交給運氣。" data-en=" and leave it to luck.">交給運氣。</span></p>
+            <p class="foot-note" data-zh="（選不出來先讀哪篇，就用上面的" data-en="Can't decide where to start? Try the ">（選不出來先讀哪篇，就用上面的<a href="https://ermaoliu.github.io/merzades-widgets/random-story.html" target="_blank" rel="noopener" data-zh="隨機抽文章" data-en="random story picker">隨機抽文章</a><span data-zh="決定。" data-en=" and leave it to luck.">決定。</span></p>
           </div>
           <div class="panel">
             <h3 data-zh="完整的檔案庫在 Notion" data-en="The full archive is on Notion">完整的檔案庫在 Notion</h3>
-            <p data-zh="三位兄弟各自的角色頁、衍生設定（包含學園 Paro：省電的學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是門口，裡面才是整個家。" data-en="Each brother's character page, derivative settings (including the School Paro — the energy-saving senior, the discipline-committee transfer, and the badminton ace), full stories and the relationship graph are all organised in the Merzades Character Archive. This page is the doorway; the home is inside.">三位兄弟各自的角色頁、衍生設定（包含學園 Paro：省電的學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是門口，裡面才是整個家。</p>
+            <p data-zh="三兄弟各自的獨立角色頁、衍生設定（如學園 Paro 的省電學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是玄關，推開門才是完整的家。" data-en="Each brother's character page, derivative settings (including the School Paro — the energy-saving senior, the discipline-committee transfer, and the badminton ace), full stories and the relationship graph are all organised in the Merzades Character Archive. This page is the doorway; the home is inside.">三兄弟各自的獨立角色頁、衍生設定（如學園 Paro 的省電學長、風紀委員與羽球社王牌）、文章全文與關係圖，都整理在 Merzades Character Archive。這一頁是玄關，推開門才是完整的家。</p>
             <a class="btn ghost" href="https://app.notion.com/p/Merzades-Character-Archive-410daf4554db818a8917c1cccbf33307" target="_blank" rel="noopener" data-zh="前往 Merzades Character Archive" data-en="Go to the Merzades Character Archive">前往 Merzades Character Archive</a>
           </div>
         </div>
@@ -539,7 +539,7 @@
 
       <footer>
         <div class="f-mark latin">MERZADES</div>
-        <div data-zh="三兄弟，三段人生，一個家。" data-en="Three brothers, three lives, one home.">三兄弟，三段人生，一個家。</div>
+        <div data-zh="關於三兄弟的紀錄與日常。" data-en="Three brothers, three lives, one home.">關於三兄弟的紀錄與日常。</div>
       </footer>
 
     </div>
